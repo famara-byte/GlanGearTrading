@@ -132,15 +132,20 @@ async function load(){
    + (d.email ? ' &nbsp; ✉️ '+esc(d.email) : '') + '</div>'
    + (d.cart ? '<div style="margin-top:8px;font-size:14.5px;white-space:pre-line"><b>Order:</b>\n'+esc(d.cart)+'</div>' : '')
    + (d.message ? '<div style="margin-top:8px;font-size:14.5px;white-space:pre-line">'+esc(d.message)+'</div>' : '')
-   + '<div style="margin-top:10px"><button onclick="del(\''+row.id+'\')" style="background:#f3f6f7;border:1.5px solid #d5e2e6;border-radius:8px;padding:6px 14px;cursor:pointer;font-size:13.5px">Delete</button></div>';
+   + '<div style="margin-top:10px"><button class="delbtn" data-id="'+row.id+'" style="background:#f3f6f7;border:1.5px solid #d5e2e6;border-radius:8px;padding:6px 14px;cursor:pointer;font-size:13.5px">Delete</button></div>';
   list.appendChild(card);
  }
  document.getElementById('empty').style.display = shown ? 'none' : 'block';
 }
-async function del(id){
- if(!confirm('Delete this booking?')) return;
- await fetch(URL_ + '/rest/v1/glam_bookings?id=eq.' + encodeURIComponent(id), { method:'DELETE', headers:{ apikey:KEY_, Authorization:'Bearer '+KEY_ } });
- load();
-}
+document.getElementById('list').addEventListener('click', async function(e){
+ const b = e.target.closest('.delbtn'); if(!b) return;
+ if(b.dataset.armed){
+  await fetch(URL_ + '/rest/v1/glam_bookings?id=eq.' + encodeURIComponent(b.dataset.id), { method:'DELETE', headers:{ apikey:KEY_, Authorization:'Bearer '+KEY_ } });
+  load();
+ } else {
+  b.dataset.armed = '1'; b.textContent = 'Tap again to confirm delete'; b.style.background = '#fdecea';
+  setTimeout(()=>{ b.dataset.armed = ''; b.textContent = 'Delete'; b.style.background = '#f3f6f7'; }, 3000);
+ }
+});
 load(); setInterval(load, 20000);
 </script></body></html>
