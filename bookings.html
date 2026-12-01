@@ -200,9 +200,9 @@ async function loadSg(){
   const digits = (d.contact||'').replace(/[^0-9]/g,'');
   const card = document.createElement('div');
   card.style.cssText = 'background:#fff;border-radius:14px;padding:18px 20px;box-shadow:0 6px 22px rgba(13,59,76,.10);text-align:left';
-  card.innerHTML = '<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b style="color:var(--navy);font-size:17px">'+esc(d.name||'—')+'</b><span style="color:var(--muted);font-size:13.5px">'+esc(when)+'</span></div>'
-   + '<div style="margin-top:4px;font-size:14.5px"><span style="background:var(--teal);color:#fff;border-radius:20px;padding:2px 10px;font-size:12.5px">'+esc(d.country||'')+'</span> &nbsp;<b>'+esc(d.interest||'')+'</b></div>'
-   + '<div style="margin-top:8px;font-size:15px">'+((d.contact||'').includes('@') ? '✉️ <a href="mailto:'+esc(d.contact)+'">'+esc(d.contact)+'</a>' : esc(d.contact||'')+(digits ? ' &nbsp; <a href="https://wa.me/'+digits+'" target="_blank" rel="noopener">WhatsApp</a>' : ''))+'</div>'
+  card.innerHTML = '<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b style="color:var(--navy);font-size:17px">'+esc(d.email||d.name||d.contact||'—')+'</b><span style="color:var(--muted);font-size:13.5px">'+esc(when)+'</span></div>'
+   + '<div style="margin-top:4px;font-size:14.5px"><span style="background:var(--teal);color:#fff;border-radius:20px;padding:2px 10px;font-size:12.5px">'+esc(d.country||'')+'</span>'+(d.interest ? ' &nbsp;<b>'+esc(d.interest)+'</b>' : '')+'</div>'
+   + ((d.email||d.contact) ? '<div style="margin-top:8px;font-size:15px">✉️ <a href="mailto:'+esc(d.email||d.contact)+'">'+esc(d.email||d.contact)+'</a></div>' : '')
    + '<div style="margin-top:10px"><button class="sgdel" data-id="'+row.id+'" style="background:#f3f6f7;border:1.5px solid #d5e2e6;border-radius:8px;padding:6px 14px;cursor:pointer;font-size:13.5px">Delete</button></div>';
   list.appendChild(card);
  }
