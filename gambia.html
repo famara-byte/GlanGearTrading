@@ -169,10 +169,10 @@ document.getElementById('bkForm').addEventListener('submit', async function(e){
   message: document.getElementById('bkMsg').value.trim(), cart: cartLines, when: new Date().toISOString() };
  try {
   const r = await fetch('https://ffiwqnsufsuropoqjnsm.supabase.co/rest/v1/glam_bookings', { method:'POST',
-   headers:{ apikey:'__SUPA_gambia__', Authorization:'Bearer __SUPA_gambia__', 'Content-Type':'application/json', Prefer:'return=minimal' },
-   body: JSON.stringify({ id:'__Cgambia__-'+Date.now(), data: rec }) });
+   headers:{ apikey:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZmaXdxbnN1ZnN1cm9wb3FqbnNtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU0ODYxMDAsImV4cCI6MjExMTA2MjEwMH0.su55a-FRoLkNpGaUEIrFmx8HNQdoIX4ukAUD0cypO4w', Authorization:'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZmaXdxbnN1ZnN1cm9wb3FqbnNtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU0ODYxMDAsImV4cCI6MjExMTA2MjEwMH0.su55a-FRoLkNpGaUEIrFmx8HNQdoIX4ukAUD0cypO4w', 'Content-Type':'application/json', Prefer:'return=minimal' },
+   body: JSON.stringify({ id:'gambia-'+Date.now(), data: rec }) });
   if(!r.ok) throw new Error('send failed');
-  cart = []; localStorage.setItem('ggt-cart-__Cgambia__', '[]'); render();
+  cart = []; localStorage.setItem('ggt-cart-gambia', '[]'); render();
   document.getElementById('bkForm').style.display = 'none';
   document.getElementById('bkDone').style.display = 'grid';
  } catch(x) {
