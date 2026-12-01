@@ -47,7 +47,8 @@ p.sub{text-align:center;color:var(--muted);max-width:720px;margin:10px auto 0}
 .price{font-weight:800;color:var(--teal2);font-size:17px}
 .addbtn{background:var(--teal);color:#fff;border:none;padding:10px;border-radius:9px;font-weight:700;cursor:pointer;font-size:14.5px}
 .addbtn:hover{background:var(--teal2)}
-.cartbar{position:sticky;bottom:14px;background:var(--teal);color:#fff;border-radius:14px;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;box-shadow:0 10px 30px rgba(0,0,0,.25);margin-top:26px}
+.cartbar{background:var(--teal);color:#fff;border-radius:14px;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;box-shadow:0 10px 30px rgba(0,0,0,.25);margin-top:26px}
+.shopcart{position:sticky;bottom:14px}
 .cartbar .btn{margin-top:0}
 .split{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:center}
 .split img{width:100%;border-radius:16px;height:340px;object-fit:cover}
@@ -61,26 +62,30 @@ footer{background:var(--teal);color:#cfe3e8;padding:38px 20px;margin-top:20px}
 .foot{max-width:1180px;margin:auto;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 footer b{color:#fff}
 .note{font-size:13px;color:var(--muted);text-align:center;margin-top:14px}
+.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:26px}
+.gallery img{width:100%;height:230px;object-fit:cover;border-radius:14px}
 </style></head><body>
 <header><div class="nav"><div class="logo">GLAN GEAR <span>TRADING</span></div><nav class="navlinks"><a href="index.html">Home</a><a href="uae.html">UAE</a><a href="gambia.html">The Gambia</a><a href="senegal.html">Senegal</a></nav></div></header>
-<section class="hero"><img src="assets/hero-cleaning.webp" alt="Cleaning team in The Gambia">
+<section class="hero"><img src="assets/gambia-cleaning.webp" alt="Cleaning team in The Gambia">
 <div class="overlay"><div class="inner"><h1>🇬🇲 The Gambia</h1><p>In The Gambia our local teams provide cleaning services for homes, offices, hotels and businesses, supply professional cleaning products, and receive regular shipments from our UAE hub — so the products and equipment we use are always in stock.</p><a class="btn" href="#shop">Shop cleaning products</a> <a class="btn gold" href="#quote">Book a service</a></div></div></section>
 
 <section class="wrap"><h2 class="title">Our services in The Gambia</h2>
 <p class="sub">Local Gambian cleaning teams, supervised and uniformed, available for homes, offices and hospitality businesses.</p>
 <div class="cards">
-<div class="card"><img src="assets/hero-cleaning.webp" alt="Cleaning services"><div class="body"><h3>Cleaning Services</h3><p>Professional cleaning by trained, uniformed teams.</p><ul><li>Home &amp; villa cleaning</li><li>Office &amp; commercial cleaning</li><li>Deep cleaning &amp; move-in / move-out</li><li>Post-construction cleaning</li></ul></div></div>
-<div class="card"><img src="assets/products.webp" alt="Cleaning products"><div class="body"><h3>Cleaning Products</h3><p>Professional products for homes and businesses — order from the store below.</p><ul><li>Household &amp; professional ranges</li><li>Bulk &amp; wholesale supply for businesses</li><li>Local delivery in our service areas</li></ul></div></div>
-<div class="card"><img src="assets/logistics.webp" alt="Logistics"><div class="body"><h3>Logistics &amp; Shipping</h3><p>Import, export and distribution through our three-country network.</p><ul><li>Sea &amp; air freight</li><li>Warehousing &amp; distribution</li><li>Wholesale trading &amp; supply</li></ul></div></div>
-<div class="card"><img src="assets/construction.webp" alt="Construction and contracting"><div class="body"><h3>Construction &amp; Contracting</h3><p>Building and contracting works by experienced site teams.</p><ul><li>Building &amp; contracting works</li><li>Renovation &amp; fit-out</li><li>Maintenance services</li><li>Building materials supply</li></ul></div></div>
+<div class="card"><a href="services-gambia.html#cleaning"><img src="assets/gambia-cleaning.webp" alt="Cleaning services"></a><div class="body"><h3><a href="services-gambia.html#cleaning">Cleaning Services</a></h3><p>Professional cleaning by trained, uniformed teams.</p><ul><li>Home &amp; villa cleaning</li><li>Office &amp; commercial cleaning</li><li>Deep cleaning &amp; move-in / move-out</li><li>Post-construction cleaning</li></ul></div></div>
+<div class="card"><a href="services-gambia.html#products"><img src="assets/products.webp" alt="Cleaning products"></a><div class="body"><h3><a href="services-gambia.html#products">Cleaning Products</a></h3><p>Professional products for homes and businesses — order from the store below.</p><ul><li>Household &amp; professional ranges</li><li>Bulk &amp; wholesale supply for businesses</li><li>Local delivery in our service areas</li></ul></div></div>
+<div class="card"><a href="services-gambia.html#logistics"><img src="assets/gambia-logistics.webp" alt="Logistics"></a><div class="body"><h3><a href="services-gambia.html#logistics">Logistics &amp; Shipping</a></h3><p>Import, export and distribution through our three-country network.</p><ul><li>Sea &amp; air freight</li><li>Warehousing &amp; distribution</li><li>Wholesale trading &amp; supply</li></ul></div></div>
+<div class="card"><a href="services-gambia.html#construction"><img src="assets/construction.webp" alt="Construction and contracting"></a><div class="body"><h3><a href="services-gambia.html#construction">Construction &amp; Contracting</a></h3><p>Building and contracting works by experienced site teams.</p><ul><li>Building &amp; contracting works</li><li>Renovation &amp; fit-out</li><li>Maintenance services</li><li>Building materials supply</li></ul></div></div>
 </div>
-<p class="note">Service areas: Banjul, Serrekunda, Kanifing, Bakau, Senegambia and the Greater Banjul Area.</p></section>
+<p class="note">Service areas: Banjul, Serrekunda, Kanifing, Bakau, Senegambia and the Greater Banjul Area.<br><b>Tap any service above to read more and see more pictures.</b></p></section>
 
 <section class="wrap" id="shop" style="padding-top:0"><h2 class="title">Cleaning products store — The Gambia</h2>
 <p class="sub">Catalogue prices in GMD. Add products to your cart, then send us your order through the quote form and our local team will confirm delivery.</p>
 <div class="shop"><div class="product"><img src="assets/p-spray.webp" alt="Multi-Purpose Cleaning Spray 750ml"><div class="body"><h4>Multi-Purpose Cleaning Spray 750ml</h4><div class="desc">Everyday spray for kitchens, bathrooms and surfaces.</div><div class="price">D 450</div><button class="addbtn" onclick="addToCart('Multi-Purpose Cleaning Spray 750ml',450)">Add to cart</button></div></div><div class="product"><img src="assets/p-floor.webp" alt="Floor Cleaner Concentrate 5L"><div class="body"><h4>Floor Cleaner Concentrate 5L</h4><div class="desc">Professional floor cleaner for tiles, marble and laminate.</div><div class="price">D 850</div><button class="addbtn" onclick="addToCart('Floor Cleaner Concentrate 5L',850)">Add to cart</button></div></div><div class="product"><img src="assets/p-soap.webp" alt="Hand Soap & Dish Care Set"><div class="body"><h4>Hand Soap & Dish Care Set</h4><div class="desc">Liquid hand soap and dishwashing set for home and office.</div><div class="price">D 700</div><button class="addbtn" onclick="addToCart('Hand Soap & Dish Care Set',700)">Add to cart</button></div></div><div class="product"><img src="assets/p-kit.webp" alt="Professional Cleaning Kit"><div class="body"><h4>Professional Cleaning Kit</h4><div class="desc">Microfiber cloths, sponges, brush and gloves — the full starter kit.</div><div class="price">D 1,100</div><button class="addbtn" onclick="addToCart('Professional Cleaning Kit',1100)">Add to cart</button></div></div><div class="product"><img src="assets/products.webp" alt="Surface Disinfectant 1L"><div class="body"><h4>Surface Disinfectant 1L</h4><div class="desc">Kills germs on high-touch surfaces; safe for daily use.</div><div class="price">D 550</div><button class="addbtn" onclick="addToCart('Surface Disinfectant 1L',550)">Add to cart</button></div></div><div class="product"><img src="assets/p-spray.webp" alt="Glass & Window Cleaner 750ml"><div class="body"><h4>Glass & Window Cleaner 750ml</h4><div class="desc">Streak-free shine for glass, mirrors and windows.</div><div class="price">D 400</div><button class="addbtn" onclick="addToCart('Glass & Window Cleaner 750ml',400)">Add to cart</button></div></div></div>
-<div class="cartbar"><div>🛒 Cart: <b><span id="cartCount">0</span> items</b> — Total: <b id="cartTotal"></b></div><button class="btn" onclick="checkout()">Checkout</button></div>
+<div class="cartbar shopcart"><div>🛒 Cart: <b><span id="cartCount">0</span> items</b> — Total: <b id="cartTotal"></b></div><button class="btn" onclick="checkout()">Checkout</button></div>
 </section>
+
+<section class="wrap" style="padding-top:0"><div class="cartbar"><div>📞 <b>The Gambia contact:</b> +220 784 0353</div><div><a class="btn" href="tel:+2207840353">Call now</a> <a class="btn gold" href="https://wa.me/2207840353" target="_blank">WhatsApp</a></div></div></section>
 
 <section class="wrap" id="quote" style="padding-top:0"><h2 class="title">Book a service or request a quote — The Gambia</h2>
 <p class="sub">Tell us what you need and the The Gambia team will get back to you.</p>
