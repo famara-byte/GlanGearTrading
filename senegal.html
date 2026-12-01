@@ -84,26 +84,6 @@ footer b{color:#fff}
 <section class="hero"><img src="assets/senegal-cleaning.webp" alt="Cleaning team in Senegal">
 <div class="overlay"><div class="inner"><h1>🇸🇳 Senegal</h1><p>Our Senegal operation is based in Dakar, combining general commerce and import/export with cleaning services and wholesale cleaning-product supply. We import through our UAE hub and distribute to businesses and households across the Dakar region.</p><a class="btn" href="#shop">Shop cleaning products</a> <a class="btn gold" href="#quote">Book a service</a></div></div></section>
 
-<section class="wrap" style="padding-bottom:0"><h2 class="title">Our services in Senegal — in motion</h2>
-<p class="sub">Every service, sliding. Tap a slide to read more and see more pictures.</p>
-<div class="slider" id="svcSlider"><div class="slides">
-<div class="slide"><img src="assets/senegal-cleaning.webp" alt="Cleaning services"><div class="cap"><h3>Cleaning Services</h3><p>Trained, uniformed teams for homes, offices and businesses.</p><a class="btn" href="services-senegal.html#cleaning">Read more</a></div></div>
-<div class="slide"><img src="assets/products.webp" alt="Cleaning products"><div class="cap"><h3>Cleaning Products Store</h3><p>Professional products and equipment — vacuum cleaners, scrubbers and more.</p><a class="btn" href="services-senegal.html#products">Read more</a></div></div>
-<div class="slide"><img src="assets/senegal-logistics.webp" alt="Logistics and shipping"><div class="cap"><h3>Logistics &amp; Shipping</h3><p>Sea and air freight on the Dubai – Banjul – Dakar corridor.</p><a class="btn" href="services-senegal.html#logistics">Read more</a></div></div>
-<div class="slide"><img src="assets/senegal-construction.webp" alt="Construction and contracting"><div class="cap"><h3>Construction &amp; Contracting</h3><p>Building, renovation and fit-out by experienced site teams.</p><a class="btn" href="services-senegal.html#construction">Read more</a></div></div>
-<div class="slide"><img src="assets/equipment-set.webp" alt="Cleaning equipment"><div class="cap"><h3>Professional Equipment</h3><p>Vacuum cleaners, floor scrubbers, trolleys and kits — used by our teams and sold in our store.</p><a class="btn" href="#shop">Shop equipment</a></div></div>
-</div>
-<button class="snav sprev" onclick="slideMove(-1)">&#8249;</button><button class="snav snext" onclick="slideMove(1)">&#8250;</button>
-<div class="sdots" id="svcDots"></div></div>
-<script>
-let sIdx = 0; const sEl = document.querySelector('#svcSlider .slides'); const sCount = sEl.children.length;
-const dotsEl = document.getElementById('svcDots');
-for(let i=0;i<sCount;i++){ const d=document.createElement('span'); d.onclick=()=>{sIdx=i;slideShow();}; dotsEl.appendChild(d); }
-function slideShow(){ sEl.style.transform = 'translateX(-'+(sIdx*100)+'%)'; [...dotsEl.children].forEach((d,i)=>d.classList.toggle('on', i===sIdx)); }
-function slideMove(n){ sIdx = (sIdx + n + sCount) % sCount; slideShow(); }
-slideShow(); setInterval(()=>{ if(!document.hidden){ slideMove(1); } }, 4000);
-</script></section>
-
 <section class="wrap"><h2 class="title">Our services in Senegal</h2>
 <p class="sub">Dakar-based cleaning teams and wholesale product supply for hotels, offices, restaurants and retailers.</p>
 <div class="cards">
