@@ -1,0 +1,99 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glan Gear Trading — Cleaning, Products, Logistics & Construction | UAE · Gambia · Senegal</title><style>
+:root{--teal:#0d3b4c;--teal2:#0f5e6e;--aqua:#14b8a6;--gold:#c9a35f;--bg:#f7faf9;--ink:#16323c;--muted:#5b7280}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+a{text-decoration:none;color:inherit}
+header{background:var(--teal);color:#fff;position:sticky;top:0;z-index:50;box-shadow:0 2px 12px rgba(0,0,0,.15)}
+.nav{max-width:1180px;margin:auto;display:flex;align-items:center;justify-content:space-between;padding:14px 20px;gap:12px;flex-wrap:wrap}
+.logo{font-size:22px;font-weight:800;letter-spacing:.5px}
+.logo span{color:var(--aqua)}
+.navlinks{display:flex;gap:18px;flex-wrap:wrap;font-size:15px}
+.navlinks a{opacity:.92}.navlinks a:hover{opacity:1;color:var(--aqua)}
+.hero{position:relative;color:#fff}
+.hero img{width:100%;height:520px;object-fit:cover;display:block}
+.hero .overlay{position:absolute;inset:0;background:linear-gradient(90deg,rgba(13,59,76,.88) 0%,rgba(13,59,76,.45) 55%,rgba(13,59,76,.08) 100%);display:flex;align-items:center}
+.hero .inner{max-width:1180px;margin:auto;padding:0 20px;width:100%}
+.hero h1{font-size:44px;line-height:1.15;max-width:640px}
+.hero h1 span{color:var(--aqua)}
+.hero p{margin-top:14px;font-size:18px;max-width:560px;opacity:.95}
+.btn{display:inline-block;margin-top:22px;background:var(--aqua);color:#fff;padding:13px 26px;border-radius:30px;font-weight:700;font-size:16px;border:none;cursor:pointer}
+.btn.gold{background:var(--gold)}
+.btn:hover{filter:brightness(1.08)}
+.wrap{max-width:1180px;margin:auto;padding:56px 20px}
+h2.title{font-size:32px;color:var(--teal);text-align:center}
+p.sub{text-align:center;color:var(--muted);max-width:720px;margin:10px auto 0}
+.countries{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:22px;margin-top:36px}
+.country{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 8px 28px rgba(13,59,76,.10);transition:transform .25s}
+.country:hover{transform:translateY(-5px)}
+.country .flag{font-size:54px;text-align:center;padding:28px 0 4px}
+.country .body{padding:6px 22px 24px;text-align:center}
+.country h3{font-size:22px;color:var(--teal)}
+.country p{color:var(--muted);font-size:15px;margin-top:6px}
+.country .btn{margin-top:16px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:22px;margin-top:36px}
+.card{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 8px 28px rgba(13,59,76,.10)}
+.card img{width:100%;height:210px;object-fit:cover;display:block}
+.card .body{padding:20px 22px 24px}
+.card h3{color:var(--teal);font-size:20px}
+.card p{color:var(--muted);font-size:15px;margin-top:6px}
+.card ul{margin:10px 0 0 18px;color:var(--muted);font-size:15px}
+.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:20px;margin-top:32px}
+.product{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 6px 22px rgba(13,59,76,.09);display:flex;flex-direction:column}
+.product img{width:100%;height:180px;object-fit:cover}
+.product .body{padding:14px 16px 18px;display:flex;flex-direction:column;gap:6px;flex:1}
+.product h4{font-size:16px;color:var(--teal)}
+.product .desc{font-size:13.5px;color:var(--muted);flex:1}
+.price{font-weight:800;color:var(--teal2);font-size:17px}
+.addbtn{background:var(--teal);color:#fff;border:none;padding:10px;border-radius:9px;font-weight:700;cursor:pointer;font-size:14.5px}
+.addbtn:hover{background:var(--teal2)}
+.cartbar{position:sticky;bottom:14px;background:var(--teal);color:#fff;border-radius:14px;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;box-shadow:0 10px 30px rgba(0,0,0,.25);margin-top:26px}
+.cartbar .btn{margin-top:0}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:center}
+.split img{width:100%;border-radius:16px;height:340px;object-fit:cover}
+.split h2{color:var(--teal);font-size:30px}
+.split p{color:var(--muted);margin-top:10px}
+.split ul{margin:12px 0 0 18px;color:var(--muted)}
+@media(max-width:820px){.split{grid-template-columns:1fr}.hero h1{font-size:32px}.hero img{height:440px}}
+form.quote{background:#fff;border-radius:16px;padding:26px;box-shadow:0 8px 28px rgba(13,59,76,.10);max-width:640px;margin:32px auto 0;display:grid;gap:12px}
+form.quote input,form.quote select,form.quote textarea{padding:12px 14px;border:1.5px solid #d5e2e6;border-radius:9px;font-size:15px;font-family:inherit;width:100%}
+footer{background:var(--teal);color:#cfe3e8;padding:38px 20px;margin-top:20px}
+.foot{max-width:1180px;margin:auto;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+footer b{color:#fff}
+.note{font-size:13px;color:var(--muted);text-align:center;margin-top:14px}
+</style></head><body>
+<header><div class="nav"><div class="logo">GLAN GEAR <span>TRADING</span></div><nav class="navlinks"><a href="index.html">Home</a><a href="uae.html">UAE</a><a href="gambia.html">The Gambia</a><a href="senegal.html">Senegal</a></nav></div></header>
+<section class="hero"><img src="assets/hero-cleaning.webp" alt="Glan Gear Trading professional cleaning team">
+<div class="overlay"><div class="inner"><h1>Clean spaces. <span>Quality products.</span> Reliable shipping.</h1>
+<p>Glan Gear Trading provides professional cleaning services, a cleaning-products store, logistics &amp; shipment, construction &amp; contracting and general trading across three countries. Select your country to see the services and prices near you.</p>
+<a class="btn" href="#countries">Select your country</a></div></div></section>
+
+<section class="wrap" id="countries"><h2 class="title">Welcome — choose your country</h2>
+<p class="sub">Each country has its own services, product prices and local information. Pick the country you want to visit.</p>
+<div class="countries">
+<div class="country"><div class="flag">🇦🇪</div><div class="body"><h3>United Arab Emirates</h3><p>Cleaning services, product store and logistics hub in Dubai — serving all Emirates. Prices in AED.</p><a class="btn" href="uae.html">Visit UAE</a></div></div>
+<div class="country"><div class="flag">🇬🇲</div><div class="body"><h3>The Gambia</h3><p>Cleaning teams, product supply and shipment services across the Greater Banjul Area and beyond. Prices in GMD.</p><a class="btn" href="gambia.html">Visit The Gambia</a></div></div>
+<div class="country"><div class="flag">🇸🇳</div><div class="body"><h3>Senegal</h3><p>Cleaning services, wholesale cleaning products and import &amp; logistics from Dakar. Prices in XOF.</p><a class="btn" href="senegal.html">Visit Senegal</a></div></div>
+</div></section>
+
+<section class="wrap" style="padding-top:0"><h2 class="title">What we do</h2>
+<p class="sub">The activities on our trade licence — cleaning services, cleaning products e-commerce, logistics &amp; shipping, construction &amp; contracting, and general trading.</p>
+<div class="cards">
+<div class="card"><img src="assets/hero-cleaning.webp" alt="Cleaning services"><div class="body"><h3>Cleaning Services</h3><p>Trained, uniformed cleaning teams for homes, offices and businesses.</p><ul><li>Home &amp; villa cleaning</li><li>Office &amp; commercial cleaning</li><li>Deep cleaning &amp; move-in / move-out</li><li>Post-construction cleaning</li></ul></div></div>
+<div class="card"><img src="assets/products.webp" alt="Cleaning products store"><div class="body"><h3>Cleaning Products Store</h3><p>Professional-grade cleaning products for homes and businesses, delivered to your door.</p><ul><li>Multi-purpose sprays &amp; disinfectants</li><li>Floor &amp; surface cleaners</li><li>Soaps &amp; hygiene products</li><li>Cloths, kits &amp; equipment</li></ul></div></div>
+<div class="card"><img src="assets/logistics.webp" alt="Logistics and shipping"><div class="body"><h3>Logistics &amp; Shipping</h3><p>Import, export and shipment services connecting the UAE with West Africa.</p><ul><li>Sea &amp; air freight</li><li>Warehousing &amp; distribution</li><li>Dubai – Banjul – Dakar corridor</li><li>Wholesale supply &amp; trading</li></ul></div></div>
+<div class="card"><img src="assets/construction.webp" alt="Construction and contracting"><div class="body"><h3>Construction &amp; Contracting</h3><p>Building, renovation and contracting works delivered by experienced site teams.</p><ul><li>Building &amp; contracting works</li><li>Renovation &amp; fit-out</li><li>Maintenance services</li><li>Building materials supply</li></ul></div></div>
+<div class="card"><img src="assets/logistics.webp" alt="General trading"><div class="body"><h3>General Trading</h3><p>General trading across our three-country network — sourcing and supplying goods for businesses and projects.</p><ul><li>Import &amp; export of goods</li><li>Wholesale supply</li><li>Project &amp; business sourcing</li></ul></div></div>
+</div></section>
+
+<section class="wrap" style="padding-top:0"><div class="split">
+<div><h2>One company, three countries</h2><p>From our UAE base we ship products and equipment to The Gambia and Senegal, where our local teams deliver cleaning services and supply businesses on the ground. One standard of quality, one point of contact, three countries.</p>
+<ul><li>Licensed general trading — import &amp; export</li><li>Local teams in every country we serve</li><li>Products, services and shipping under one roof</li></ul>
+<a class="btn gold" href="#countries">Start with your country</a></div>
+<img src="assets/logistics.webp" alt="Glan Gear Trading logistics and shipment">
+</div></section>
+<footer><div class="foot">
+<div><b>Glan Gear Trading</b><br>Cleaning services &middot; Cleaning products &middot; Logistics &amp; shipping &middot; Construction &middot; General trading<br>United Arab Emirates &middot; The Gambia &middot; Senegal</div>
+<div><b>Our activities</b><br>Professional cleaning services<br>Cleaning products e-commerce<br>Import, export &amp; logistics<br>Construction &amp; contracting<br>General trading</div>
+<div><b>Choose your country</b><br><a href="uae.html">United Arab Emirates</a><br><a href="gambia.html">The Gambia</a><br><a href="senegal.html">Senegal</a></div>
+</div></footer></body></html>
