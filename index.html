@@ -90,8 +90,9 @@ footer b{color:#fff}
 .fhero{position:relative;height:100vh;min-height:620px;overflow:hidden;color:#fff;background:var(--teal)}
 .fslide{position:absolute;inset:0;opacity:0;transition:opacity 1.1s ease;pointer-events:none}
 .fslide.on{opacity:1;pointer-events:auto;z-index:2}
-.fslide img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.02);transition:transform 7s linear}
-.fslide.on img{transform:scale(1.14)}
+.fslide img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.05);transition:transform 9s cubic-bezier(0.25,0.1,0.25,1)}
+.fslide.on img{transform:scale(1.18)}
+.fhero{height:100vh;min-height:100svh}
 .fslide .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(13,59,76,.88) 0%,rgba(13,59,76,.5) 55%,rgba(13,59,76,.12) 100%)}
 .fslide .inner{position:absolute;inset:0;display:flex;align-items:center}
 .fslide .box{max-width:1180px;margin:auto;padding:0 20px;width:100%}
@@ -129,11 +130,11 @@ footer b{color:#fff}
 </style></head><body>
 <header><div class="nav"><div class="logo">GLAM GEAR <span>TRADING</span></div><nav class="navlinks"><a href="index.html">Home</a><a href="uae.html">UAE</a><a href="gambia.html">The Gambia</a><a href="senegal.html">Senegal</a></nav></div></header>
 <section class="fhero" id="fhero">
-<div class="fslide on"><img src="assets/hero-cleaning.webp" alt="Professional cleaner cleaning an apartment"><div class="shade"></div><div class="inner"><div class="box"><span class="tag">Cleaning Services</span><h1>Spotless homes &amp; offices, <span>cleaned by professionals.</span></h1><p>Our trained, uniformed cleaning lady and team make apartments, villas, offices and businesses shine — one-off deep cleans or regular contracts, in all three countries.</p><a class="btn" href="#countries">Book a cleaning</a> <a class="btn gold" href="#how">How booking works</a></div></div></div>
+<div class="fslide on"><img src="assets/hero-cleaning-3d.webp" alt="Professional cleaner cleaning an apartment"><div class="shade"></div><div class="inner"><div class="box"><span class="tag">Cleaning Services</span><h1>Spotless homes & offices, <span>cleaned by professionals.</span></h1><p>Our trained, uniformed cleaning lady and team make apartments, villas, offices and businesses shine — one-off deep cleans or regular contracts, in all three countries.</p><a class="btn" href="#countries">Book a cleaning</a> <a class="btn gold" href="#how">How booking works</a></div></div></div>
 <div class="fslide"><img src="assets/products.webp" alt="Cleaning products store"><div class="shade"></div><div class="inner"><div class="box"><span class="tag">Products Store</span><h1>Professional cleaning products, <span>delivered to your door.</span></h1><p>Sprays, floor cleaners, disinfectants, kits and machines — the same professional range our own teams use, sold in your local currency.</p><a class="btn" href="#countries">Shop in your country</a></div></div></div>
-<div class="fslide"><img src="assets/logistics.webp" alt="Logistics and shipping"><div class="shade"></div><div class="inner"><div class="box"><span class="tag">Logistics &amp; Shipping</span><h1>Sea &amp; air freight on the <span>Dubai – Banjul – Dakar</span> corridor.</h1><p>Import, export, warehousing and distribution through our three-country network — one point of contact from pickup to delivery.</p><a class="btn" href="#countries">Ship with us</a></div></div></div>
-<div class="fslide"><img src="assets/construction.webp" alt="Construction and contracting"><div class="shade"></div><div class="inner"><div class="box"><span class="tag">Construction</span><h1>Building, renovation &amp; fit-out, <span>done properly.</span></h1><p>Experienced, supervised site teams for residential and commercial projects — from materials supply to the finishing touches.</p><a class="btn" href="#countries">Start a project</a></div></div></div>
-<div class="fslide"><img src="assets/equipment-set.webp" alt="Professional cleaning equipment"><div class="shade"></div><div class="inner"><div class="box"><span class="tag">Professional Equipment</span><h1>Vacuum cleaners, floor scrubbers <span>&amp; full cleaning kits.</span></h1><p>Professional equipment used by our own teams — and available to buy for your home, hotel, office or cleaning business.</p><a class="btn" href="#countries">See the equipment</a></div></div></div>
+<div class="fslide"><img src="assets/hero-logistics-3d.webp" alt="Logistics and shipping"><div class="shade"></div><div class="inner"><div class="box"><span class="tag">Logistics & Shipping</span><h1>Sea & air freight on the <span>Dubai – Banjul – Dakar</span> corridor.</h1><p>Import, export, warehousing and distribution through our three-country network — one point of contact from pickup to delivery.</p><a class="btn" href="#countries">Ship with us</a></div></div></div>
+<div class="fslide"><img src="assets/hero-construction-3d.webp" alt="Construction and contracting"><div class="shade"></div><div class="inner"><div class="box"><span class="tag">Construction</span><h1>Building, renovation & fit-out, <span>done properly.</span></h1><p>Experienced, supervised site teams for residential and commercial projects — from materials supply to the finishing touches.</p><a class="btn" href="#countries">Start a project</a></div></div></div>
+<div class="fslide"><img src="assets/equipment-set.webp" alt="Professional cleaning equipment"><div class="shade"></div><div class="inner"><div class="box"><span class="tag">Professional Equipment</span><h1>Vacuum cleaners, floor scrubbers <span>& full cleaning kits.</span></h1><p>Professional equipment used by our own teams — and available to buy for your home, hotel, office or cleaning business.</p><a class="btn" href="#countries">See the equipment</a></div></div></div>
 <button class="fnav fprev" id="fPrev" aria-label="Previous slide">&#8249;</button>
 <button class="fnav fnext" id="fNext" aria-label="Next slide">&#8250;</button>
 <div class="fdots"><span class="on"></span><span></span><span></span><span></span><span></span></div>
@@ -143,7 +144,7 @@ footer b{color:#fff}
 <div class="item"><b>3</b> countries — UAE · Gambia · Senegal</div>
 <div class="item"><b>5</b> services under one roof</div>
 <div class="item">Local teams in <b>every country</b></div>
-<div class="item">We bring our <b>own products &amp; equipment</b></div>
+<div class="item">We bring our <b>own products & equipment</b></div>
 <div class="item"><b>One</b> point of contact per country</div>
 </div></div>
 
@@ -173,60 +174,29 @@ footer b{color:#fff}
 <div class="countries">
 <div class="country"><div class="flag">🇦🇪</div><div class="body"><h3>United Arab Emirates</h3><p>Cleaning services, product store and logistics hub in Dubai — serving all Emirates. Prices in AED.<br>📞 +971 55 118 3341</p><a class="btn" href="uae.html">Visit UAE</a></div></div>
 <div class="country"><div class="flag">🇬🇲</div><div class="body"><h3>The Gambia</h3><p>Cleaning teams, product supply and shipment services across the Greater Banjul Area and beyond. Prices in GMD.<br>📞 +220 784 0353</p><a class="btn" href="gambia.html">Visit The Gambia</a></div></div>
-<div class="country"><div class="flag">🇸🇳</div><div class="body"><h3>Senegal</h3><p>Cleaning services, wholesale cleaning products and import &amp; logistics from Dakar. Prices in XOF.<br>📞 +221 77 373 6936</p><a class="btn" href="senegal.html">Visit Senegal</a></div></div>
+<div class="country"><div class="flag">🇸🇳</div><div class="body"><h3>Senegal</h3><p>Cleaning services, wholesale cleaning products and import & logistics from Dakar. Prices in XOF.<br>📞 +221 77 373 6936</p><a class="btn" href="senegal.html">Visit Senegal</a></div></div>
 </div></section>
 
-
-
 <section class="wrap" style="padding-top:0"><h2 class="title">What we do</h2>
-<p class="sub">The activities on our trade licence — cleaning services, cleaning products e-commerce, logistics &amp; shipping, construction &amp; contracting, and general trading.</p>
+<p class="sub">The activities on our trade licence — cleaning services, cleaning products e-commerce, logistics & shipping, construction & contracting, and general trading.</p>
 <div class="cards">
-<div class="card"><img src="assets/hero-cleaning.webp" alt="Cleaning services"><div class="body"><h3>Cleaning Services</h3><p>Trained, uniformed cleaning teams for homes, offices and businesses.</p><ul><li>Home &amp; villa cleaning</li><li>Office &amp; commercial cleaning</li><li>Deep cleaning &amp; move-in / move-out</li><li>Post-construction cleaning</li></ul></div></div>
-<div class="card"><img src="assets/products.webp" alt="Cleaning products store"><div class="body"><h3>Cleaning Products Store</h3><p>Professional-grade cleaning products for homes and businesses, delivered to your door.</p><ul><li>Multi-purpose sprays &amp; disinfectants</li><li>Floor &amp; surface cleaners</li><li>Soaps &amp; hygiene products</li><li>Cloths, kits &amp; equipment</li></ul></div></div>
-<div class="card"><img src="assets/logistics.webp" alt="Logistics and shipping"><div class="body"><h3>Logistics &amp; Shipping</h3><p>Import, export and shipment services connecting the UAE with West Africa.</p><ul><li>Sea &amp; air freight</li><li>Warehousing &amp; distribution</li><li>Dubai – Banjul – Dakar corridor</li><li>Wholesale supply &amp; trading</li></ul></div></div>
-<div class="card"><img src="assets/construction.webp" alt="Construction and contracting"><div class="body"><h3>Construction &amp; Contracting</h3><p>Building, renovation and contracting works delivered by experienced site teams.</p><ul><li>Building &amp; contracting works</li><li>Renovation &amp; fit-out</li><li>Maintenance services</li><li>Building materials supply</li></ul></div></div>
-<div class="card"><img src="assets/logistics.webp" alt="General trading"><div class="body"><h3>General Trading</h3><p>General trading across our three-country network — sourcing and supplying goods for businesses and projects.</p><ul><li>Import &amp; export of goods</li><li>Wholesale supply</li><li>Project &amp; business sourcing</li></ul></div></div>
+<div class="card"><img src="assets/hero-cleaning-3d.webp" alt="Cleaning services"><div class="body"><h3>Cleaning Services</h3><p>Trained, uniformed cleaning teams for homes, offices and businesses.</p><ul><li>Home & villa cleaning</li><li>Office & commercial cleaning</li><li>Deep cleaning & move-in / move-out</li><li>Post-construction cleaning</li></ul></div></div>
+<div class="card"><img src="assets/products.webp" alt="Cleaning products store"><div class="body"><h3>Cleaning Products Store</h3><p>Professional-grade cleaning products for homes and businesses, delivered to your door.</p><ul><li>Multi-purpose sprays & disinfectants</li><li>Floor & surface cleaners</li><li>Soaps & hygiene products</li><li>Cloths, kits & equipment</li></ul></div></div>
+<div class="card"><img src="assets/logistics.webp" alt="Logistics and shipping"><div class="body"><h3>Logistics & Shipping</h3><p>Import, export and shipment services connecting the UAE with West Africa.</p><ul><li>Sea & air freight</li><li>Warehousing & distribution</li><li>Dubai – Banjul – Dakar corridor</li><li>Wholesale supply & trading</li></ul></div></div>
+<div class="card"><img src="assets/construction.webp" alt="Construction and contracting"><div class="body"><h3>Construction & Contracting</h3><p>Building, renovation and contracting works delivered by experienced site teams.</p><ul><li>Building & contracting works</li><li>Renovation & fit-out</li><li>Maintenance services</li><li>Building materials supply</li></ul></div></div>
+<div class="card"><img src="assets/logistics.webp" alt="General trading"><div class="body"><h3>General Trading</h3><p>General trading across our three-country network — sourcing and supplying goods for businesses and projects.</p><ul><li>Import & export of goods</li><li>Wholesale supply</li><li>Project & business sourcing</li></ul></div></div>
 </div></section>
 
 <section class="wrap" id="how" style="padding-top:0"><h2 class="title">How booking works — 3 simple steps</h2>
 <p class="sub">The same simple process in every country, for every service.</p>
 <div class="steps">
-<div class="step"><div class="num">1</div><h3>Choose your country &amp; service</h3><p>Pick your country below, browse the services and the product store, and choose what you need — cleaning, products, shipping, construction or trading.</p></div>
-<div class="step"><div class="num">2</div><h3>Send the booking form — or WhatsApp us</h3><p>Fill in the short booking form on your country page, or tap Call / WhatsApp. Your booking goes straight to our team.</p></div>
-<div class="step"><div class="num">3</div><h3>We confirm &amp; do the job</h3><p>Your country team contacts you to confirm the details and schedule, then does the work — with our own professional products and equipment.</p></div>
+<div class="step"><div class="num">1</div><h3>Choose your country & service</h3><p>Pick your country below, browse the services and the product store, and choose what you need — cleaning, products, shipping, construction or trading.</p></div>
+<div class="step"><div class="num">2</div><h3>Send the booking form — or WhatsApp us</h3><p>Fill in the short booking form on your country page, or tap Call / WhatsApp. Your booking goes straight to the local team.</p></div>
+<div class="step"><div class="num">3</div><h3>We confirm and deliver</h3><p>The country team contacts you to confirm details, time and price. Then we clean, deliver products, ship or start the project.</p></div>
 </div></section>
 
-<section class="wrap" style="padding-top:0"><h2 class="title">Why choose Glam Gear Trading</h2>
-<div class="cards">
-<div class="card"><div class="body"><h3>One company, five services</h3><p>Cleaning services, a cleaning-products store, logistics &amp; shipping, construction &amp; contracting and general trading — all under one roof, on one trade licence.</p></div></div>
-<div class="card"><div class="body"><h3>Local teams, one standard</h3><p>Our own local teams in the UAE, The Gambia and Senegal — trained, uniformed and supervised, with a country manager as your one point of contact.</p></div></div>
-<div class="card"><div class="body"><h3>We bring everything</h3><p>Our teams arrive with our own professional products and equipment — vacuum cleaners, floor scrubbers, trolleys and full cleaning kits.</p></div></div>
-<div class="card"><div class="body"><h3>Connected by our own logistics</h3><p>From our Dubai hub we ship products and equipment to Banjul and Dakar, so the products we use and sell are always in stock.</p></div></div>
-</div></section>
+<section class="wrap" style="padding-top:0"><div class="ctaband"><h2>Ready to get started?</h2><p>Choose your country and book a service, order products, or request a quote for logistics or construction.</p><div class="row"><a class="btn" href="uae.html">United Arab Emirates</a><a class="btn" href="gambia.html">The Gambia</a><a class="btn" href="senegal.html">Senegal</a></div></div></section>
 
-<section class="wrap" style="padding-top:0"><div class="split">
-<div><h2>One company, three countries</h2><p>From our UAE base we ship products and equipment to The Gambia and Senegal, where our local teams deliver cleaning services and supply businesses on the ground. One standard of quality, one point of contact, three countries.</p>
-<ul><li>Licensed general trading — import &amp; export</li><li>Local teams in every country we serve</li><li>Products, services and shipping under one roof</li></ul>
-<a class="btn gold" href="#countries">Start with your country</a></div>
-<img src="assets/logistics.webp" alt="Glam Gear Trading logistics and shipment">
-</div></section>
-<section class="wrap" style="padding-top:0"><h2 class="title">Frequently asked questions</h2>
-<div class="faq">
-<details><summary>Do you clean both homes and businesses?</summary><p>Yes. We clean homes, apartments, villas, offices, shops, restaurants and hotels — one-off deep cleans or regular weekly and monthly contracts.</p></details>
-<details><summary>What is the difference between regular cleaning and deep cleaning?</summary><p>Regular cleaning covers the routine work — dusting, vacuuming, mopping and wiping surfaces. Deep cleaning goes further: it tackles built-up dirt, grease and stains, and reaches the corners, fixtures and hidden areas that routine cleaning misses. Move-in / move-out and post-construction cleans are deep cleans.</p></details>
-<details><summary>Do your teams bring their own products and equipment?</summary><p>Yes. Every team brings our own professional products and equipment — vacuum cleaners, floor scrubbers, trolleys and professional cleaning kits — so you do not need to supply anything.</p></details>
-<details><summary>How do I book a service?</summary><p>Choose your country on this page, then fill in the booking form on your country page — or simply call or WhatsApp your country team. Your booking goes straight to the team, who contact you to confirm the details and schedule.</p></details>
-<details><summary>Can I buy cleaning products in bulk for my business?</summary><p>Yes. Alongside single items in our country stores, we offer bulk and wholesale supply of cleaning products and equipment for hotels, restaurants, offices and cleaning companies.</p></details>
-<details><summary>Which areas do you cover?</summary><p>UAE: Dubai, Abu Dhabi, Sharjah, Ajman and across the Emirates. The Gambia: Banjul, Serrekunda, Kanifing, Bakau, Senegambia and the Greater Banjul Area. Senegal: Dakar and surrounding districts, with wholesale supply across Senegal. For shipping, we run the Dubai – Banjul – Dakar corridor by sea and air.</p></details>
-</div></section>
-
-<section class="wrap" style="padding-top:0"><div class="ctaband"><h2>Need a cleaning team, products or a shipment?</h2>
-<p>Talk to your country team now — one call or one WhatsApp message and we are on it.</p>
-<div class="row">
-<a class="btn" href="tel:+971551183341">🇦🇪 UAE — Call +971 55 118 3341</a><a class="btn gold" href="https://wa.me/971551183341" target="_blank">UAE WhatsApp</a>
-<a class="btn" href="tel:+2207840353">🇬🇲 Gambia — Call +220 784 0353</a><a class="btn gold" href="https://wa.me/2207840353" target="_blank">Gambia WhatsApp</a>
-<a class="btn" href="tel:+221773736936">🇸🇳 Senegal — Call +221 77 373 6936</a><a class="btn gold" href="https://wa.me/221773736936" target="_blank">Senegal WhatsApp</a>
-</div></div></section>
 <footer><div style="text-align:center;font-size:15px;letter-spacing:.4px;margin-bottom:12px"><b style="color:#fff">Follow Glam Gear Trading</b></div>
 <div class="social">
 <a href="https://www.facebook.com/" target="_blank" rel="noopener" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
@@ -238,7 +208,8 @@ footer b{color:#fff}
 <a href="https://www.linkedin.com/" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
 <a href="https://wa.me/971551183341" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
 </div><div class="foot">
-<div><b>Glam Gear Trading</b><br>Cleaning services &middot; Cleaning products &middot; Logistics &amp; shipping &middot; Construction &middot; General trading<br>United Arab Emirates &middot; The Gambia &middot; Senegal</div>
-<div><b>Our activities</b><br>Professional cleaning services<br>Cleaning products e-commerce<br>Import, export &amp; logistics<br>Construction &amp; contracting<br>General trading</div>
+<div><b>Glam Gear Trading</b><br>Cleaning services · Cleaning products · Logistics & shipping · Construction · General trading<br>United Arab Emirates · The Gambia · Senegal</div>
+<div><b>Our activities</b><br>Professional cleaning services<br>Cleaning products e-commerce<br>Import, export & logistics<br>Construction & contracting<br>General trading</div>
 <div><b>Choose your country</b><br><a href="uae.html">United Arab Emirates</a><br><a href="gambia.html">The Gambia</a><br><a href="senegal.html">Senegal</a><br><br><a href="bookings.html"><b>Team bookings</b></a></div>
-</div></footer></body></html>
+</div></footer>
+</body></html>
