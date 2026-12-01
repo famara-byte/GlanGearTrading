@@ -1,0 +1,45 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<title>Glam Gear Trading — Team Bookings</title><style>{CSS}</style></head><body>
+{header()}
+<section class="wrap"><h2 class="title">Team bookings</h2>
+<p class="sub">Every booking sent from the website lands here — newest first. This page refreshes itself every 20 seconds.</p>
+<p style="text-align:center;margin-bottom:18px"><label>Country: <select id="fCountry" onchange="load()"><option value="">All countries</option><option>United Arab Emirates</option><option>The Gambia</option><option>Senegal</option></select></label>
+&nbsp; <button class="btn" onclick="load()">Refresh now</button></p>
+<div id="list" style="display:grid;gap:14px;max-width:820px;margin:0 auto"></div>
+<p id="empty" class="sub" style="display:none">No bookings yet.</p></section>
+{FOOTER}
+<script>
+const URL_ = 'https://ffiwqnsufsuropoqjnsm.supabase.co', KEY_ = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZmaXdxbnN1ZnN1cm9wb3FqbnNtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU0ODYxMDAsImV4cCI6MjExMTA2MjEwMH0.su55a-FRoLkNpGaUEIrFmx8HNQdoIX4ukAUD0cypO4w';
+function esc(s){ return (s||'').toString().replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+async function load(){
+ const fc = document.getElementById('fCountry').value;
+ let q = URL_ + '/rest/v1/glam_bookings?select=id,created_at,data&order=created_at.desc&limit=200';
+ const r = await fetch(q, { headers:{ apikey:KEY_, Authorization:'Bearer '+KEY_ } });
+ const rows = await r.json();
+ const list = document.getElementById('list'); list.innerHTML = '';
+ let shown = 0;
+ for(const row of rows){ const d = row.data || {};
+  if(fc && d.country !== fc) continue; shown++;
+  const when = new Date(row.created_at).toLocaleString();
+  const digits = (d.phone||'').replace(/[^0-9]/g,'');
+  const card = document.createElement('div');
+  card.style.cssText = 'background:#fff;border-radius:14px;padding:18px 20px;box-shadow:0 6px 22px rgba(13,59,76,.10);text-align:left';
+  card.innerHTML = '<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b style="color:var(--navy);font-size:17px">'+esc(d.name||'—')+'</b><span style="color:var(--muted);font-size:13.5px">'+esc(when)+'</span></div>'
+   + '<div style="margin-top:4px;font-size:14.5px"><span style="background:var(--teal);color:#fff;border-radius:20px;padding:2px 10px;font-size:12.5px">'+esc(d.country||'')+'</span> &nbsp;<b>'+esc(d.service||'')+'</b></div>'
+   + '<div style="margin-top:8px;font-size:15px">📞 <a href="tel:+'+digits+'">'+esc(d.phone||'')+'</a> &nbsp; <a href="https://wa.me/'+digits+'" target="_blank" rel="noopener">WhatsApp</a>'
+   + (d.email ? ' &nbsp; ✉️ '+esc(d.email) : '') + '</div>'
+   + (d.cart ? '<div style="margin-top:8px;font-size:14.5px;white-space:pre-line"><b>Order:</b>\n'+esc(d.cart)+'</div>' : '')
+   + (d.message ? '<div style="margin-top:8px;font-size:14.5px;white-space:pre-line">'+esc(d.message)+'</div>' : '')
+   + '<div style="margin-top:10px"><button onclick="del(\''+row.id+'\')" style="background:#f3f6f7;border:1.5px solid #d5e2e6;border-radius:8px;padding:6px 14px;cursor:pointer;font-size:13.5px">Delete</button></div>';
+  list.appendChild(card);
+ }
+ document.getElementById('empty').style.display = shown ? 'none' : 'block';
+}
+async function del(id){
+ if(!confirm('Delete this booking?')) return;
+ await fetch(URL_ + '/rest/v1/glam_bookings?id=eq.' + encodeURIComponent(id), { method:'DELETE', headers:{ apikey:KEY_, Authorization:'Bearer '+KEY_ } });
+ load();
+}
+load(); setInterval(load, 20000);
+</script></body></html>

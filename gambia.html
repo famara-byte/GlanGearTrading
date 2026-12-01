@@ -112,11 +112,13 @@ footer b{color:#fff}
 
 <section class="wrap" id="quote" style="padding-top:0"><h2 class="title">Book a service or request a quote — The Gambia</h2>
 <p class="sub">Tell us what you need and the The Gambia team will get back to you.</p>
-<form class="quote" onsubmit="event.preventDefault();alert('Thank you! Your request has been received. Our The Gambia team will contact you shortly.');">
-<input required placeholder="Your name"><input required placeholder="Phone / WhatsApp"><input placeholder="Email">
-<select><option>Cleaning service</option><option>Product order</option><option>Logistics / shipping</option><option>Wholesale enquiry</option><option>Construction / contracting</option><option>General trading</option></select>
-<textarea rows="4" placeholder="Tell us what you need…"></textarea>
-<button class="btn" type="submit">Send request</button></form>
+<form class="quote" id="bkForm">
+<input required id="bkName" placeholder="Your name"><input required id="bkPhone" placeholder="Phone / WhatsApp"><input id="bkEmail" placeholder="Email">
+<select id="bkService"><option>Cleaning service</option><option>Product order</option><option>Logistics / shipping</option><option>Wholesale enquiry</option><option>Construction / contracting</option><option>General trading</option></select>
+<textarea id="bkMsg" rows="4" placeholder="Tell us what you need…"></textarea>
+<button class="btn" type="submit" id="bkBtn">Send request</button>
+<p id="bkErr" style="display:none;color:#b3261e;font-size:14.5px"></p></form>
+<div id="bkDone" style="display:none" class="quote"><h3 style="color:var(--navy)">Thank you — your booking is in.</h3><p>Our The Gambia team has your details and will contact you shortly. For anything urgent, call or WhatsApp us on +220 784 0353.</p></div>
 <p class="note">You are on the The Gambia page. Switch country: <a href="uae.html"><u>UAE</u></a> · <a href="gambia.html"><u>The Gambia</u></a> · <a href="senegal.html"><u>Senegal</u></a></p>
 </section>
 
@@ -139,7 +141,7 @@ footer b{color:#fff}
 </div><div class="foot">
 <div><b>Glam Gear Trading</b><br>Cleaning services &middot; Cleaning products &middot; Logistics &amp; shipping &middot; Construction &middot; General trading<br>United Arab Emirates &middot; The Gambia &middot; Senegal</div>
 <div><b>Our activities</b><br>Professional cleaning services<br>Cleaning products e-commerce<br>Import, export &amp; logistics<br>Construction &amp; contracting<br>General trading</div>
-<div><b>Choose your country</b><br><a href="uae.html">United Arab Emirates</a><br><a href="gambia.html">The Gambia</a><br><a href="senegal.html">Senegal</a></div>
+<div><b>Choose your country</b><br><a href="uae.html">United Arab Emirates</a><br><a href="gambia.html">The Gambia</a><br><a href="senegal.html">Senegal</a><br><br><a href="bookings.html"><b>Team bookings</b></a></div>
 </div></footer>
 <script>
 let cart = JSON.parse(localStorage.getItem('ggt-cart-gambia') || '[]');
@@ -151,6 +153,33 @@ function addToCart(name, price){ const f = cart.find(i=>i.name===name); if(f) f.
 function checkout(){ if(!cart.length){ alert('Your cart is empty.'); return; }
  const lines = cart.map(i=>i.name+' x'+i.qty+' — '+fmt(i.qty*i.price)).join('\n');
  const total = fmt(cart.reduce((s,i)=>s+i.qty*i.price,0));
- alert('Thank you! Your order:\n\n'+lines+'\n\nTotal: '+total+'\n\nThis is a demonstration checkout — our team will confirm real orders through the quote form below.'); }
+ document.getElementById('bkService').value = 'Product order';
+ const m = document.getElementById('bkMsg');
+ m.value = 'MY ORDER:\n'+lines+'\nTotal: '+total+'\n\n'+m.value;
+ document.getElementById('quote').scrollIntoView({behavior:'smooth'});
+ setTimeout(()=>document.getElementById('bkName').focus(), 600);
+ alert('Your order is in the booking form below. Add your name and phone number and press Send request — our team receives it straight away.'); }
+document.getElementById('bkForm').addEventListener('submit', async function(e){
+ e.preventDefault();
+ const btn = document.getElementById('bkBtn'); const err = document.getElementById('bkErr');
+ btn.disabled = true; btn.textContent = 'Sending…'; err.style.display = 'none';
+ const cartLines = cart.map(i=>i.name+' x'+i.qty+' — '+fmt(i.qty*i.price)).join('\n');
+ const rec = { name: document.getElementById('bkName').value.trim(), phone: document.getElementById('bkPhone').value.trim(),
+  email: document.getElementById('bkEmail').value.trim(), country: 'The Gambia', service: document.getElementById('bkService').value,
+  message: document.getElementById('bkMsg').value.trim(), cart: cartLines, when: new Date().toISOString() };
+ try {
+  const r = await fetch('https://ffiwqnsufsuropoqjnsm.supabase.co/rest/v1/glam_bookings', { method:'POST',
+   headers:{ apikey:'__SUPA_gambia__', Authorization:'Bearer __SUPA_gambia__', 'Content-Type':'application/json', Prefer:'return=minimal' },
+   body: JSON.stringify({ id:'__Cgambia__-'+Date.now(), data: rec }) });
+  if(!r.ok) throw new Error('send failed');
+  cart = []; localStorage.setItem('ggt-cart-__Cgambia__', '[]'); render();
+  document.getElementById('bkForm').style.display = 'none';
+  document.getElementById('bkDone').style.display = 'grid';
+ } catch(x) {
+  btn.disabled = false; btn.textContent = 'Send request';
+  err.textContent = 'Sorry — sending failed. Please call or WhatsApp us and we will take your booking directly.';
+  err.style.display = 'block';
+ }
+});
 render();
 </script></body></html>
