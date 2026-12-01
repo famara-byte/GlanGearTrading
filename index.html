@@ -117,6 +117,37 @@ footer b{color:#fff}
 <a class="btn gold" href="#countries">Start with your country</a></div>
 <img src="assets/logistics.webp" alt="Glam Gear Trading logistics and shipment">
 </div></section>
+<section class="wrap" style="padding-top:6px"><h2 class="title">Sign up for promotions &amp; memos</h2>
+<p class="sub">Join the Glam Gear list — offers, price drops and company memos, straight to your phone or email. No spam, ever.</p>
+<form class="quote" id="sgForm">
+<input required id="sgName" placeholder="Your name"><input required id="sgContact" placeholder="Email or WhatsApp number">
+<select id="sgCountry"><option>United Arab Emirates</option><option>The Gambia</option><option>Senegal</option></select>
+<select id="sgInterest"><option>Promotions &amp; offers</option><option>Memos &amp; news</option><option>Promotions and memos</option></select>
+<button class="btn" type="submit" id="sgBtn">Sign me up</button>
+<p id="sgErr" style="display:none;color:#b3261e;font-size:14.5px"></p></form>
+<div id="sgDone" style="display:none" class="quote"><h3 style="color:var(--navy)">You are on the list.</h3><p>Thank you — watch your phone and inbox for Glam Gear promotions and memos.</p></div>
+</section>
+<script>
+document.getElementById('sgForm').addEventListener('submit', async function(e){
+ e.preventDefault();
+ const btn = document.getElementById('sgBtn'); const err = document.getElementById('sgErr');
+ btn.disabled = true; btn.textContent = 'Signing up\u2026'; err.style.display = 'none';
+ const rec = { name: document.getElementById('sgName').value.trim(), contact: document.getElementById('sgContact').value.trim(),
+  country: document.getElementById('sgCountry').value, interest: document.getElementById('sgInterest').value, when: new Date().toISOString() };
+ try {
+  const r = await fetch('https://ffiwqnsufsuropoqjnsm.supabase.co/rest/v1/glam_signups', { method:'POST',
+   headers:{ apikey:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZmaXdxbnN1ZnN1cm9wb3FqbnNtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU0ODYxMDAsImV4cCI6MjExMTA2MjEwMH0.su55a-FRoLkNpGaUEIrFmx8HNQdoIX4ukAUD0cypO4w', Authorization:'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZmaXdxbnN1ZnN1cm9wb3FqbnNtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU0ODYxMDAsImV4cCI6MjExMTA2MjEwMH0.su55a-FRoLkNpGaUEIrFmx8HNQdoIX4ukAUD0cypO4w', 'Content-Type':'application/json', Prefer:'return=minimal' },
+   body: JSON.stringify({ id:'home-sg-'+Date.now(), data: rec }) });
+  if(!r.ok) throw new Error('send failed');
+  document.getElementById('sgForm').style.display = 'none';
+  document.getElementById('sgDone').style.display = 'grid';
+ } catch(x) {
+  btn.disabled = false; btn.textContent = 'Sign me up';
+  err.textContent = 'Sorry \u2014 sign-up failed. Please WhatsApp us and we will add you to the list.';
+  err.style.display = 'block';
+ }
+});
+</script>
 <footer><div style="text-align:center;font-size:15px;letter-spacing:.4px;margin-bottom:12px"><b style="color:#fff">Follow Glam Gear Trading</b></div>
 <div class="social">
 <a href="https://www.facebook.com/" target="_blank" rel="noopener" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>

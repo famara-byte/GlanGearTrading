@@ -161,6 +161,16 @@ footer b{color:#fff}
 <p class="note">You are on the The Gambia page. Switch country: <a href="uae.html"><u>UAE</u></a> · <a href="gambia.html"><u>The Gambia</u></a> · <a href="senegal.html"><u>Senegal</u></a></p>
 </section>
 
+<section class="wrap" style="padding-top:0"><h2 class="title">Sign up for promotions &amp; memos</h2>
+<p class="sub">Join the Glam Gear list in The Gambia — offers, price drops and company memos, straight to your phone or email. No spam, ever.</p>
+<form class="quote" id="sgForm">
+<input required id="sgName" placeholder="Your name"><input required id="sgContact" placeholder="Email or WhatsApp number">
+<select id="sgInterest"><option>Promotions &amp; offers</option><option>Memos &amp; news</option><option>Promotions and memos</option></select>
+<button class="btn" type="submit" id="sgBtn">Sign me up</button>
+<p id="sgErr" style="display:none;color:#b3261e;font-size:14.5px"></p></form>
+<div id="sgDone" style="display:none" class="quote"><h3 style="color:var(--navy)">You are on the list.</h3><p>Thank you — watch your phone and inbox for Glam Gear promotions and memos in The Gambia.</p></div>
+</section>
+
 <section class="wrap" style="padding-top:0"><h2 class="title">Meet your manager in The Gambia</h2>
 <div class="split"><img src="assets/manager-gambia.webp" alt="Glam Gear Trading manager in The Gambia" style="border-radius:16px;width:100%;max-height:460px;object-fit:cover">
 <div><h3 style="font-size:24px;color:var(--navy);margin-bottom:10px">Country Manager — The Gambia</h3>
@@ -217,6 +227,26 @@ document.getElementById('bkForm').addEventListener('submit', async function(e){
  } catch(x) {
   btn.disabled = false; btn.textContent = 'Send request';
   err.textContent = 'Sorry — sending failed. Please call or WhatsApp us and we will take your booking directly.';
+  err.style.display = 'block';
+ }
+});
+
+document.getElementById('sgForm').addEventListener('submit', async function(e){
+ e.preventDefault();
+ const btn = document.getElementById('sgBtn'); const err = document.getElementById('sgErr');
+ btn.disabled = true; btn.textContent = 'Signing up…'; err.style.display = 'none';
+ const rec = { name: document.getElementById('sgName').value.trim(), contact: document.getElementById('sgContact').value.trim(),
+  country: 'The Gambia', interest: document.getElementById('sgInterest').value, when: new Date().toISOString() };
+ try {
+  const r = await fetch('https://ffiwqnsufsuropoqjnsm.supabase.co/rest/v1/glam_signups', { method:'POST',
+   headers:{ apikey:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZmaXdxbnN1ZnN1cm9wb3FqbnNtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU0ODYxMDAsImV4cCI6MjExMTA2MjEwMH0.su55a-FRoLkNpGaUEIrFmx8HNQdoIX4ukAUD0cypO4w', Authorization:'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZmaXdxbnN1ZnN1cm9wb3FqbnNtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU0ODYxMDAsImV4cCI6MjExMTA2MjEwMH0.su55a-FRoLkNpGaUEIrFmx8HNQdoIX4ukAUD0cypO4w', 'Content-Type':'application/json', Prefer:'return=minimal' },
+   body: JSON.stringify({ id:'gambia-sg-'+Date.now(), data: rec }) });
+  if(!r.ok) throw new Error('send failed');
+  document.getElementById('sgForm').style.display = 'none';
+  document.getElementById('sgDone').style.display = 'grid';
+ } catch(x) {
+  btn.disabled = false; btn.textContent = 'Sign me up';
+  err.textContent = 'Sorry — sign-up failed. Please WhatsApp us and we will add you to the list.';
   err.style.display = 'block';
  }
 });

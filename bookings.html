@@ -134,6 +134,10 @@ footer b{color:#fff}
 &nbsp; <button class="btn" onclick="load()">Refresh now</button></p>
 <div id="list" style="display:grid;gap:14px;max-width:820px;margin:0 auto"></div>
 <p id="empty" class="sub" style="display:none">No bookings yet.</p></section>
+<section class="wrap" style="padding-top:0"><h2 class="title">Promotion &amp; memo signups</h2>
+<p class="sub">Everyone who signed up for promotions and memos on the website — newest first.</p>
+<div id="sgList" style="display:grid;gap:14px;max-width:820px;margin:0 auto"></div>
+<p id="sgEmpty" class="sub" style="display:none">No signups yet.</p></section>
 <footer><div style="text-align:center;font-size:15px;letter-spacing:.4px;margin-bottom:12px"><b style="color:#fff">Follow Glam Gear Trading</b></div>
 <div class="social">
 <a href="https://www.facebook.com/profile.php?id=61596955686727" target="_blank" rel="noopener" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
@@ -186,5 +190,33 @@ document.getElementById('list').addEventListener('click', async function(e){
   setTimeout(()=>{ b.dataset.armed = ''; b.textContent = 'Delete'; b.style.background = '#f3f6f7'; }, 3000);
  }
 });
-load(); setInterval(load, 20000);
+async function loadSg(){
+ const r = await fetch(URL_ + '/rest/v1/glam_signups?select=id,created_at,data&order=created_at.desc&limit=200', { headers:{ apikey:KEY_, Authorization:'Bearer '+KEY_ } });
+ const rows = await r.json();
+ const list = document.getElementById('sgList'); list.innerHTML = '';
+ let shown = 0;
+ for(const row of rows){ const d = row.data || {}; shown++;
+  const when = new Date(row.created_at).toLocaleString();
+  const digits = (d.contact||'').replace(/[^0-9]/g,'');
+  const card = document.createElement('div');
+  card.style.cssText = 'background:#fff;border-radius:14px;padding:18px 20px;box-shadow:0 6px 22px rgba(13,59,76,.10);text-align:left';
+  card.innerHTML = '<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><b style="color:var(--navy);font-size:17px">'+esc(d.name||'—')+'</b><span style="color:var(--muted);font-size:13.5px">'+esc(when)+'</span></div>'
+   + '<div style="margin-top:4px;font-size:14.5px"><span style="background:var(--teal);color:#fff;border-radius:20px;padding:2px 10px;font-size:12.5px">'+esc(d.country||'')+'</span> &nbsp;<b>'+esc(d.interest||'')+'</b></div>'
+   + '<div style="margin-top:8px;font-size:15px">'+esc(d.contact||'')+(digits ? ' &nbsp; <a href="https://wa.me/'+digits+'" target="_blank" rel="noopener">WhatsApp</a>' : '')+'</div>'
+   + '<div style="margin-top:10px"><button class="sgdel" data-id="'+row.id+'" style="background:#f3f6f7;border:1.5px solid #d5e2e6;border-radius:8px;padding:6px 14px;cursor:pointer;font-size:13.5px">Delete</button></div>';
+  list.appendChild(card);
+ }
+ document.getElementById('sgEmpty').style.display = shown ? 'none' : 'block';
+}
+document.getElementById('sgList').addEventListener('click', async function(e){
+ const b = e.target.closest('.sgdel'); if(!b) return;
+ if(b.dataset.armed){
+  await fetch(URL_ + '/rest/v1/glam_signups?id=eq.' + encodeURIComponent(b.dataset.id), { method:'DELETE', headers:{ apikey:KEY_, Authorization:'Bearer '+KEY_ } });
+  loadSg();
+ } else {
+  b.dataset.armed = '1'; b.textContent = 'Tap again to confirm delete'; b.style.background = '#fdecea';
+  setTimeout(()=>{ b.dataset.armed = ''; b.textContent = 'Delete'; b.style.background = '#f3f6f7'; }, 3000);
+ }
+});
+load(); loadSg(); setInterval(function(){ load(); loadSg(); }, 20000);
 </script></body></html>
