@@ -1,0 +1,1397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CleanFlow Dubai — Booking System, Loyalty &amp; Operations Dashboard</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen antialiased">
+  <!-- Top Navigation -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-teal-600 text-white flex items-center justify-center shrink-0">
+          <i data-lucide="sparkles" class="w-5 h-5"></i>
+        </div>
+        <div class="truncate">
+          <div class="font-semibold text-slate-900 leading-tight truncate">CleanFlow Dubai</div>
+          <div class="text-xs text-slate-500 hidden sm:block">Apartment Cleaning &amp; Ops</div>
+        </div>
+      </div>
+
+      <nav class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl shrink-0" role="tablist">
+        <button id="tab-dashboard" type="button" role="tab" aria-selected="true"
+          class="px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition bg-white text-slate-900 shadow-sm flex items-center gap-1.5 whitespace-nowrap">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+          <span>Dashboard</span>
+        </button>
+        <button id="tab-booking" type="button" role="tab" aria-selected="false"
+          class="px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition text-slate-600 hover:text-slate-900 flex items-center gap-1.5 whitespace-nowrap">
+          <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+          <span>New Booking</span>
+        </button>
+        <button id="tab-loyalty" type="button" role="tab" aria-selected="false"
+          class="px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition text-slate-600 hover:text-slate-900 flex items-center gap-1.5 whitespace-nowrap">
+          <i data-lucide="award" class="w-4 h-4"></i>
+          <span>Points &amp; Referrals</span>
+        </button>
+        <button id="btn-open-qr" type="button"
+          class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition bg-teal-600 text-white hover:bg-teal-700 flex items-center gap-1.5 whitespace-nowrap">
+          <i data-lucide="qr-code" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">QR Code</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-sm">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-teal-400 shrink-0"></i>
+    <span id="toast-msg">Booking saved</span>
+  </div>
+
+  <!-- Photo Preview Modal -->
+  <div id="photo-modal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 id="photo-modal-title" class="font-semibold text-slate-900">Apartment Photos</h3>
+          <p id="photo-modal-sub" class="text-xs text-slate-500"></p>
+        </div>
+        <button id="btn-close-modal" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="photo-modal-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[65vh] overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- Booking / Payment Confirmation Modal -->
+  <div id="receipt-modal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center shrink-0">
+            <i data-lucide="badge-check" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 id="receipt-title" class="font-semibold text-slate-900">Booking Confirmation</h3>
+            <p id="receipt-sub" class="text-xs text-slate-500">Sent to client email &amp; WhatsApp</p>
+          </div>
+        </div>
+        <button id="btn-close-receipt" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="receipt-body" class="bg-slate-50 rounded-xl p-4 text-sm space-y-2 border border-slate-100"></div>
+      <div class="flex items-center gap-2 pt-1">
+        <button id="btn-copy-receipt" type="button" class="flex-1 bg-teal-600 hover:bg-teal-700 text-white text-sm font-medium py-2.5 px-3 rounded-xl transition flex items-center justify-center gap-1.5">
+          <i data-lucide="copy" class="w-4 h-4"></i><span>Copy Confirmation</span>
+        </button>
+        <button id="btn-done-receipt" type="button" class="px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-medium text-slate-700 hover:bg-slate-50">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Post-Cleaning Review Modal -->
+  <div id="review-modal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <form id="review-form" class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="font-semibold text-slate-900">Leave Cleaning Review</h3>
+          <p id="review-sub" class="text-xs text-slate-500"></p>
+        </div>
+        <button id="btn-close-review" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-slate-600 mb-2">Rating</label>
+        <div id="star-picker" class="flex items-center gap-2">
+          <button type="button" data-star="1" class="star-btn p-1.5 rounded-lg text-amber-400 hover:scale-110 transition"><i data-lucide="star" class="w-6 h-6 fill-amber-400"></i></button>
+          <button type="button" data-star="2" class="star-btn p-1.5 rounded-lg text-amber-400 hover:scale-110 transition"><i data-lucide="star" class="w-6 h-6 fill-amber-400"></i></button>
+          <button type="button" data-star="3" class="star-btn p-1.5 rounded-lg text-amber-400 hover:scale-110 transition"><i data-lucide="star" class="w-6 h-6 fill-amber-400"></i></button>
+          <button type="button" data-star="4" class="star-btn p-1.5 rounded-lg text-amber-400 hover:scale-110 transition"><i data-lucide="star" class="w-6 h-6 fill-amber-400"></i></button>
+          <button type="button" data-star="5" class="star-btn p-1.5 rounded-lg text-amber-400 hover:scale-110 transition"><i data-lucide="star" class="w-6 h-6 fill-amber-400"></i></button>
+        </div>
+      </div>
+      <div>
+        <label for="in-review-comment" class="block text-xs font-medium text-slate-600 mb-1">Client Feedback</label>
+        <textarea id="in-review-comment" rows="3" required placeholder="How was the apartment cleaning?"
+          class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500"></textarea>
+      </div>
+      <button type="submit" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-semibold py-2.5 px-4 rounded-xl transition">
+        Submit Review
+      </button>
+    </form>
+  </div>
+
+  <!-- QR Code Booking Modal -->
+  <div id="qr-modal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h3 class="font-semibold text-slate-900">Scan to Book Cleaning</h3>
+          <p class="text-xs text-slate-500">Print on flyers, door hangers, or WhatsApp cards</p>
+        </div>
+        <button id="btn-close-qr" type="button" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="flex gap-1.5 bg-slate-100 p-1 rounded-xl" id="qr-mode-group">
+        <button type="button" data-qrmode="whatsapp" class="qr-mode-btn flex-1 py-1.5 px-2.5 rounded-lg text-xs font-medium bg-white text-slate-900 shadow-sm">WhatsApp QR (Works Now)</button>
+        <button type="button" data-qrmode="website" class="qr-mode-btn flex-1 py-1.5 px-2.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900">Hosted Website URL</button>
+      </div>
+
+      <div id="qr-wa-wrap">
+        <label for="in-qr-wa" class="block text-xs font-medium text-slate-600 mb-1">Your UAE WhatsApp Number (digits only with 971)</label>
+        <input id="in-qr-wa" type="tel" value="971501234567" placeholder="971501234567"
+          class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500" />
+      </div>
+
+      <div id="qr-url-wrap" class="hidden">
+        <label for="in-qr-url" class="block text-xs font-medium text-slate-600 mb-1">Your Live Hosted URL (after uploading this HTML file)</label>
+        <input id="in-qr-url" type="url" value="https://glangeartrading.vercel.app/cleanflow.html#book"
+          class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500" />
+      </div>
+
+      <div class="flex flex-col items-center justify-center bg-slate-50 border border-slate-200 rounded-2xl p-5">
+        <div id="qr-container" class="bg-white p-3 rounded-xl shadow-sm"></div>
+        <div id="qr-caption" class="text-xs text-slate-500 mt-3 text-center break-all">https://glangeartrading.vercel.app/cleanflow.html#book</div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-2">
+        <button id="btn-test-qr" type="button" class="flex-1 bg-teal-600 hover:bg-teal-700 text-white text-sm font-medium py-2.5 px-3 rounded-xl transition flex items-center justify-center gap-1.5">
+          <i data-lucide="scan-line" class="w-4 h-4"></i><span>Simulate QR Scan (Test)</span>
+        </button>
+        <button id="btn-download-qr" type="button" class="px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-medium text-slate-700 hover:bg-slate-50 flex items-center justify-center gap-1.5">
+          <i data-lucide="download" class="w-4 h-4"></i><span>Download PNG</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6">
+    <!-- DASHBOARD VIEW -->
+    <section id="view-dashboard" class="space-y-6">
+      <!-- KPI Row -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5">
+          <div class="flex items-center justify-between text-slate-500 text-xs font-medium uppercase tracking-wide">
+            <span>Total Bookings</span>
+            <i data-lucide="calendar-check" class="w-4 h-4 text-teal-600"></i>
+          </div>
+          <div id="kpi-total" class="text-2xl sm:text-3xl font-bold mt-2 text-slate-900">0</div>
+          <div id="kpi-breakeven" class="text-xs text-slate-500 mt-1">0 / 17 break-even goal</div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5">
+          <div class="flex items-center justify-between text-slate-500 text-xs font-medium uppercase tracking-wide">
+            <span>Projected Revenue</span>
+            <i data-lucide="banknote" class="w-4 h-4 text-emerald-600"></i>
+          </div>
+          <div id="kpi-revenue" class="text-2xl sm:text-3xl font-bold mt-2 text-slate-900">AED 0</div>
+          <div id="kpi-avg" class="text-xs text-slate-500 mt-1">Avg AED 0 / booking</div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5">
+          <div class="flex items-center justify-between text-slate-500 text-xs font-medium uppercase tracking-wide">
+            <span>Upcoming / Pending</span>
+            <i data-lucide="clock" class="w-4 h-4 text-amber-500"></i>
+          </div>
+          <div id="kpi-upcoming" class="text-2xl sm:text-3xl font-bold mt-2 text-slate-900">0</div>
+          <div class="text-xs text-slate-500 mt-1">Needs confirmation or dispatch</div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5">
+          <div class="flex items-center justify-between text-slate-500 text-xs font-medium uppercase tracking-wide">
+            <span>Completed Jobs</span>
+            <i data-lucide="check-circle" class="w-4 h-4 text-sky-600"></i>
+          </div>
+          <div id="kpi-completed" class="text-2xl sm:text-3xl font-bold mt-2 text-slate-900">0</div>
+          <div id="kpi-collected" class="text-xs text-slate-500 mt-1">AED 0 collected</div>
+        </div>
+      </div>
+
+      <!-- Analytics + Cleaner Load -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="font-semibold text-slate-900">Revenue by Service Type (AED)</h2>
+            <span class="text-xs text-slate-500">Excludes cancelled</span>
+          </div>
+          <div class="relative h-64">
+            <canvas id="revenue-chart"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 flex flex-col justify-between">
+          <div>
+            <h2 class="font-semibold text-slate-900 mb-1">Cleaner Assignments</h2>
+            <p class="text-xs text-slate-500 mb-4">Active jobs assigned per team member</p>
+            <div id="cleaner-load" class="space-y-3"></div>
+          </div>
+          <div class="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between gap-2">
+            <button id="btn-quick-book" type="button"
+              class="flex-1 bg-teal-600 hover:bg-teal-700 text-white text-sm font-medium py-2 px-3 rounded-xl transition">
+              + Add Booking
+            </button>
+            <button id="btn-reset-demo" type="button"
+              class="text-xs text-slate-500 hover:text-slate-800 px-2.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 transition">
+              Reset Demo
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bookings Table -->
+      <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+        <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-1.5" id="status-filters">
+            <button type="button" data-filter="All" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-900 text-white">All</button>
+            <button type="button" data-filter="Pending" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200">Pending</button>
+            <button type="button" data-filter="Confirmed" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200">Confirmed</button>
+            <button type="button" data-filter="Completed" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200">Completed</button>
+            <button type="button" data-filter="Cancelled" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200">Cancelled</button>
+          </div>
+          <div class="relative w-full sm:w-64">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="search-input" type="text" placeholder="Search client, area, ID..."
+              class="w-full pl-9 pr-3 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider border-b border-slate-200">
+                <th class="py-3 px-4 font-medium">Client &amp; Location</th>
+                <th class="py-3 px-4 font-medium">Service</th>
+                <th class="py-3 px-4 font-medium">Schedule</th>
+                <th class="py-3 px-4 font-medium">Cleaner</th>
+                <th class="py-3 px-4 font-medium">Total</th>
+                <th class="py-3 px-4 font-medium">Status</th>
+                <th class="py-3 px-4 font-medium text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="bookings-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+        <div id="empty-state" class="hidden p-10 text-center text-slate-500 text-sm">
+          No bookings match this filter. Try clearing your search or create a new booking.
+        </div>
+      </div>
+    </section>
+
+    <!-- BOOKING PORTAL VIEW -->
+    <section id="view-booking" class="hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <form id="booking-form" class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 space-y-6">
+          <div>
+            <h1 class="text-xl font-bold text-slate-900">Book an Apartment Clean</h1>
+            <p class="text-sm text-slate-500 mt-1">Earn <strong>200 pts</strong> per completed clean (5 cleans = 1,000 pts = 1 Free Clean) or refer 4 friends for a free clean.</p>
+          </div>
+
+          <!-- Step 1: Size -->
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">1. Apartment Size</label>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" id="size-group">
+              <button type="button" data-size="Studio" class="size-btn py-2.5 px-3 rounded-xl border border-slate-200 text-sm font-medium hover:border-teal-500 transition">Studio</button>
+              <button type="button" data-size="1 BR" class="size-btn py-2.5 px-3 rounded-xl border-2 border-teal-600 bg-teal-50 text-teal-800 text-sm font-semibold transition">1 BR</button>
+              <button type="button" data-size="2 BR" class="size-btn py-2.5 px-3 rounded-xl border border-slate-200 text-sm font-medium hover:border-teal-500 transition">2 BR</button>
+              <button type="button" data-size="3 BR" class="size-btn py-2.5 px-3 rounded-xl border border-slate-200 text-sm font-medium hover:border-teal-500 transition">3 BR</button>
+            </div>
+          </div>
+
+          <!-- Step 2: Service Type -->
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">2. Service Type</label>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5" id="service-group">
+              <button type="button" data-service="Standard Clean" class="service-btn p-3 rounded-xl border-2 border-teal-600 bg-teal-50 text-left transition">
+                <div class="text-sm font-semibold text-teal-900">Standard Clean</div>
+                <div class="text-xs text-teal-700 mt-0.5">AED 45/hr routine upkeep</div>
+              </button>
+              <button type="button" data-service="Deep Clean" class="service-btn p-3 rounded-xl border border-slate-200 text-left hover:border-teal-500 transition">
+                <div class="text-sm font-semibold text-slate-900">Deep Clean</div>
+                <div class="text-xs text-slate-500 mt-0.5">Flat package, grout &amp; grease</div>
+              </button>
+              <button type="button" data-service="Move-In / Out" class="service-btn p-3 rounded-xl border border-slate-200 text-left hover:border-teal-500 transition">
+                <div class="text-sm font-semibold text-slate-900">Move-In / Out</div>
+                <div class="text-xs text-slate-500 mt-0.5">Full empty-unit reset</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Step 3: Supplies & Add-ons -->
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-2">3. Supplies &amp; Add-ons</label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <label class="flex items-center justify-between p-3 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50">
+                <span class="flex items-center gap-2.5 text-sm">
+                  <input id="opt-supplies" type="checkbox" checked class="w-4 h-4 accent-teal-600 rounded" />
+                  <span>Bring cleaning supplies</span>
+                </span>
+                <span class="text-xs font-medium text-slate-600" id="supplies-tag">+AED 30</span>
+              </label>
+              <label class="flex items-center justify-between p-3 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50">
+                <span class="flex items-center gap-2.5 text-sm">
+                  <input id="opt-oven" type="checkbox" class="w-4 h-4 accent-teal-600 rounded" />
+                  <span>Inside oven cleaning</span>
+                </span>
+                <span class="text-xs font-medium text-slate-600">+AED 90</span>
+              </label>
+              <label class="flex items-center justify-between p-3 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50">
+                <span class="flex items-center gap-2.5 text-sm">
+                  <input id="opt-fridge" type="checkbox" class="w-4 h-4 accent-teal-600 rounded" />
+                  <span>Inside fridge cleaning</span>
+                </span>
+                <span class="text-xs font-medium text-slate-600">+AED 55</span>
+              </label>
+              <label class="flex items-center justify-between p-3 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50">
+                <span class="flex items-center gap-2.5 text-sm">
+                  <input id="opt-windows" type="checkbox" class="w-4 h-4 accent-teal-600 rounded" />
+                  <span>Interior windows</span>
+                </span>
+                <span class="text-xs font-medium text-slate-600">+AED 70</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Step 4: Client, Referral & Schedule -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="in-name" class="block text-sm font-medium text-slate-700 mb-1">Client Name</label>
+              <input id="in-name" type="text" required list="clients-datalist" placeholder="e.g. Sara Haddad"
+                class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              <datalist id="clients-datalist"></datalist>
+            </div>
+            <div>
+              <label for="in-phone" class="block text-sm font-medium text-slate-700 mb-1">WhatsApp / Phone</label>
+              <input id="in-phone" type="tel" required placeholder="+971 50 123 4567"
+                class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+            <div class="sm:col-span-2">
+              <label for="in-email" class="block text-sm font-medium text-slate-700 mb-1">Email Address <span class="text-xs font-normal text-slate-500">(for booking/payment receipts &amp; promos)</span></label>
+              <input id="in-email" type="email" required placeholder="e.g. sara.haddad@email.com"
+                class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              <label class="flex items-center gap-2 mt-2 text-xs text-slate-600 cursor-pointer">
+                <input id="opt-promo" type="checkbox" checked class="w-3.5 h-3.5 accent-teal-600 rounded" />
+                <span>Receive booking &amp; payment confirmations, cleaning memos, and future promotions</span>
+              </label>
+            </div>
+            <div>
+              <label for="in-area" class="block text-sm font-medium text-slate-700 mb-1">Dubai Community</label>
+              <select id="in-area"
+                class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
+                <option value="Dubai Marina">Dubai Marina</option>
+                <option value="JVC">Jumeirah Village Circle (JVC)</option>
+                <option value="Business Bay">Business Bay</option>
+                <option value="Downtown Dubai">Downtown Dubai</option>
+                <option value="JLT">Jumeirah Lake Towers (JLT)</option>
+                <option value="Palm Jumeirah">Palm Jumeirah</option>
+              </select>
+            </div>
+            <div>
+              <label for="in-unit" class="block text-sm font-medium text-slate-700 mb-1">Building &amp; Apt #</label>
+              <input id="in-unit" type="text" required placeholder="e.g. Marina Gate 1, Apt 1402"
+                class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+            <div>
+              <label for="in-date" class="block text-sm font-medium text-slate-700 mb-1">Preferred Date</label>
+              <input id="in-date" type="date" required
+                class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+            <div>
+              <label for="in-slot" class="block text-sm font-medium text-slate-700 mb-1">Time Slot</label>
+              <select id="in-slot"
+                class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
+                <option value="09:00 AM">09:00 AM</option>
+                <option value="12:30 PM">12:30 PM</option>
+                <option value="04:00 PM">04:00 PM</option>
+              </select>
+            </div>
+            <div class="sm:col-span-2">
+              <label for="in-referred-by" class="block text-sm font-medium text-slate-700 mb-1">Referred By (Optional — Friend or Family Name)</label>
+              <input id="in-referred-by" type="text" list="clients-datalist" placeholder="e.g. Omar Farooq (earns them 1 credit toward 4 referrals = 1 free clean)"
+                class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-teal-500" />
+            </div>
+          </div>
+
+          <!-- Loyalty Reward Redemption Banner (shown when client has 1000+ pts or free voucher) -->
+          <div id="redeem-box" class="hidden rounded-xl border border-teal-200 bg-teal-50 p-4">
+            <label class="flex items-center justify-between gap-3 cursor-pointer">
+              <div class="flex items-center gap-3">
+                <input id="opt-redeem-free" type="checkbox" class="w-4 h-4 accent-teal-600 rounded" />
+                <div>
+                  <div class="text-sm font-semibold text-teal-900" id="redeem-title">Redeem 1 Free Cleaning</div>
+                  <div class="text-xs text-teal-700" id="redeem-sub">Client has 1,000+ points available</div>
+                </div>
+              </div>
+              <span class="text-xs font-semibold bg-white text-teal-700 px-2.5 py-1 rounded-full border border-teal-200">AED 0</span>
+            </label>
+          </div>
+
+          <!-- Step 5: Payment Method (Pay After Cleaning) -->
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">4. Payment Method <span class="text-xs font-normal text-slate-500">(Pay after cleaning is complete)</span></label>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-2" id="payment-group">
+              <button type="button" data-payment="Card" class="pay-btn py-2.5 px-3 rounded-xl border-2 border-teal-600 bg-teal-50 text-teal-800 text-sm font-semibold transition flex items-center justify-center gap-1.5">
+                <i data-lucide="credit-card" class="w-4 h-4"></i><span>Card</span>
+              </button>
+              <button type="button" data-payment="Apple Pay" class="pay-btn py-2.5 px-3 rounded-xl border border-slate-200 text-sm font-medium hover:border-teal-500 transition flex items-center justify-center gap-1.5">
+                <i data-lucide="smartphone" class="w-4 h-4"></i><span>Apple Pay</span>
+              </button>
+              <button type="button" data-payment="Google Pay" class="pay-btn py-2.5 px-3 rounded-xl border border-slate-200 text-sm font-medium hover:border-teal-500 transition flex items-center justify-center gap-1.5">
+                <i data-lucide="wallet" class="w-4 h-4"></i><span>Google Pay</span>
+              </button>
+              <button type="button" data-payment="Cash" class="pay-btn py-2.5 px-3 rounded-xl border border-slate-200 text-sm font-medium hover:border-teal-500 transition flex items-center justify-center gap-1.5">
+                <i data-lucide="banknote" class="w-4 h-4"></i><span>Cash</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Step 6: Optional Apartment Photo Upload -->
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1">5. Apartment Photos (Optional)</label>
+            <p class="text-xs text-slate-500 mb-2">Upload photos of rooms or areas that need extra attention so your cleaner comes prepared.</p>
+            <label class="flex flex-col items-center justify-center border-2 border-dashed border-slate-200 rounded-xl p-4 cursor-pointer hover:border-teal-500 hover:bg-slate-50 transition">
+              <i data-lucide="camera" class="w-6 h-6 text-slate-400 mb-1"></i>
+              <span class="text-xs font-medium text-slate-700">Click to upload apartment photos (JPG, PNG)</span>
+              <input id="in-photos" type="file" accept="image/*" multiple class="hidden" />
+            </label>
+            <div id="photo-previews" class="grid grid-cols-3 sm:grid-cols-5 gap-2.5 mt-3"></div>
+          </div>
+
+          <button type="submit"
+            class="w-full bg-teal-600 hover:bg-teal-700 text-white font-semibold py-3 px-4 rounded-xl transition flex items-center justify-center gap-2">
+            <i data-lucide="calendar-check" class="w-4 h-4"></i>
+            <span>Confirm Booking</span>
+          </button>
+        </form>
+
+        <!-- Live Quote Summary -->
+        <aside class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 h-fit sticky top-24 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="font-semibold text-slate-900">Live Quote Summary</h2>
+            <span id="sum-duration" class="text-xs font-medium bg-slate-100 text-slate-700 px-2.5 py-1 rounded-full">3 hrs</span>
+          </div>
+
+          <div class="space-y-2.5 text-sm border-t border-b border-slate-100 py-4">
+            <div class="flex justify-between">
+              <span id="sum-base-label" class="text-slate-600">1 BR · Standard Clean</span>
+              <span id="sum-base-val" class="font-medium text-slate-900">AED 135</span>
+            </div>
+            <div id="sum-supplies-row" class="flex justify-between">
+              <span class="text-slate-600">Cleaning supplies</span>
+              <span id="sum-supplies-val" class="font-medium text-slate-900">AED 30</span>
+            </div>
+            <div id="sum-addons-row" class="flex justify-between hidden">
+              <span id="sum-addons-label" class="text-slate-600">Add-ons</span>
+              <span id="sum-addons-val" class="font-medium text-slate-900">AED 0</span>
+            </div>
+            <div id="sum-reward-row" class="flex justify-between hidden text-teal-700 font-medium">
+              <span>Loyalty / Referral Reward</span>
+              <span id="sum-reward-val">-AED 165</span>
+            </div>
+          </div>
+
+          <div class="flex items-baseline justify-between">
+            <span class="text-sm font-medium text-slate-600">Estimated Total</span>
+            <span id="sum-total" class="text-2xl font-bold text-teal-700">AED 165</span>
+          </div>
+          <div id="sum-points-earn" class="text-xs font-medium text-teal-700 bg-teal-50 rounded-lg px-3 py-2 flex items-center gap-1.5">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5 shrink-0"></i>
+            <span>Earns +200 points when completed (5 cleans = 1 free)</span>
+          </div>
+          <p id="sum-pay-note" class="text-xs text-slate-500 leading-relaxed">
+            Pay after cleaning via <strong>Card</strong>. Includes crew dispatch within Dubai.
+          </p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- LOYALTY & REFERRALS VIEW -->
+    <section id="view-loyalty" class="hidden space-y-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 flex items-start gap-4">
+          <div class="w-11 h-11 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center shrink-0">
+            <i data-lucide="award" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h2 class="font-semibold text-slate-900">Points Program: 200 pts / Clean</h2>
+            <p class="text-sm text-slate-500 mt-1">Every paid completed cleaning awards <strong>200 points</strong>. After <strong>5 cleanings (1,000 points)</strong>, the client unlocks <strong>1 Free Cleaning</strong>.</p>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 flex items-start gap-4">
+          <div class="w-11 h-11 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center shrink-0">
+            <i data-lucide="users" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h2 class="font-semibold text-slate-900">Referral Program: 4 Friends = 1 Free Clean</h2>
+            <p class="text-sm text-slate-500 mt-1">When 4 referred friends or family members complete a booking, the referrer automatically earns <strong>1 Free Cleaning voucher</strong>.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+        <div class="p-4 sm:p-5 border-b border-slate-200 flex items-center justify-between">
+          <div>
+            <h2 class="font-semibold text-slate-900">Client Points, Referrals &amp; Promo Contacts</h2>
+            <p class="text-xs text-slate-500">Phone numbers &amp; emails saved for cleaning memos and future promotions</p>
+          </div>
+          <button id="btn-copy-promos" type="button" class="px-3 py-1.5 rounded-xl bg-teal-50 text-teal-700 hover:bg-teal-100 text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i><span>Copy Promo List</span>
+          </button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider border-b border-slate-200">
+                <th class="py-3 px-4 font-medium">Client</th>
+                <th class="py-3 px-4 font-medium">Points (1,000 = Free Clean)</th>
+                <th class="py-3 px-4 font-medium">Referrals (4 = Free Clean)</th>
+                <th class="py-3 px-4 font-medium">Free Cleans Ready</th>
+                <th class="py-3 px-4 font-medium text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="loyalty-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = 'cleanflow_dubai_bookings_v3';
+    const LOYALTY_KEY = 'cleanflow_dubai_loyalty_v3';
+    const CLEANERS = ['Unassigned', 'Amina K.', 'Maria S.', 'Priya R.'];
+
+    const PRICING = {
+      'Studio': { stdHrs: 2, stdRate: 45, deep: 300, move: 420, deepHrs: 4 },
+      '1 BR':   { stdHrs: 3, stdRate: 45, deep: 450, move: 550, deepHrs: 5 },
+      '2 BR':   { stdHrs: 4, stdRate: 45, deep: 650, move: 750, deepHrs: 6 },
+      '3 BR':   { stdHrs: 5, stdRate: 45, deep: 950, move: 1100, deepHrs: 8 }
+    };
+
+    const DEMO_BOOKINGS = [
+      { id: 'CF-1041', client: 'Sara Haddad', phone: '+971 50 482 1190', email: 'sara.haddad@email.com', promoOptIn: true, review: { rating: 5, comment: 'Spotless kitchen and bathroom, very punctual!' }, area: 'Dubai Marina', unit: 'Marina Gate 2, Apt 2104', size: '1 BR', service: 'Standard Clean', date: '2026-12-06', slot: '09:00 AM', cleaner: 'Amina K.', total: 165, status: 'Completed', referredBy: '', pointsAwarded: true, referralCredited: false, redeemedFree: false, paymentMethod: 'Card', paymentStatus: 'Paid', photos: [] },
+      { id: 'CF-1042', client: 'Omar Farooq', phone: '+971 55 918 3340', email: 'omar.farooq@email.com', promoOptIn: true, review: null, area: 'JVC', unit: 'Binghatti Corner, Apt 508', size: '2 BR', service: 'Deep Clean', date: '2026-12-07', slot: '09:00 AM', cleaner: 'Maria S.', total: 780, status: 'Confirmed', referredBy: 'Sara Haddad', pointsAwarded: false, referralCredited: false, redeemedFree: false, paymentMethod: 'Apple Pay', paymentStatus: 'Unpaid', photos: [] },
+      { id: 'CF-1043', client: 'Elena Rostova', phone: '+971 52 774 8021', email: 'elena.r@email.com', promoOptIn: true, review: null, area: 'Business Bay', unit: 'Executive Tower G, Apt 1102', size: '1 BR', service: 'Move-In / Out', date: '2026-12-08', slot: '12:30 PM', cleaner: 'Amina K.', total: 645, status: 'Confirmed', referredBy: '', pointsAwarded: false, referralCredited: false, redeemedFree: false, paymentMethod: 'Google Pay', paymentStatus: 'Unpaid', photos: [] },
+      { id: 'CF-1044', client: 'Tariq Al Mazrouei', phone: '+971 50 331 9904', email: 'tariq.m@email.com', promoOptIn: true, review: null, area: 'Downtown Dubai', unit: 'Boulevard Point, Apt 3401', size: '3 BR', service: 'Standard Clean', date: '2026-12-09', slot: '04:00 PM', cleaner: 'Unassigned', total: 275, status: 'Pending', referredBy: 'Omar Farooq', pointsAwarded: false, referralCredited: false, redeemedFree: false, paymentMethod: 'Cash', paymentStatus: 'Unpaid', photos: [] },
+      { id: 'CF-1045', client: 'Maya Lin', phone: '+971 58 602 4412', email: 'maya.lin@email.com', promoOptIn: false, review: null, area: 'JLT', unit: 'Cluster D, Lake Terrace 904', size: 'Studio', service: 'Standard Clean', date: '2026-12-05', slot: '12:30 PM', cleaner: 'Priya R.', total: 110, status: 'Completed', referredBy: '', pointsAwarded: true, referralCredited: false, redeemedFree: false, paymentMethod: 'Cash', paymentStatus: 'Paid', photos: [] }
+    ];
+
+    const DEMO_LOYALTY = {
+      'Sara Haddad': { name: 'Sara Haddad', phone: '+971 50 482 1190', email: 'sara.haddad@email.com', promoOptIn: true, points: 1000, referrals: 1, freeVouchers: 0 },
+      'Omar Farooq': { name: 'Omar Farooq', phone: '+971 55 918 3340', email: 'omar.farooq@email.com', promoOptIn: true, points: 400, referrals: 3, freeVouchers: 0 },
+      'Elena Rostova': { name: 'Elena Rostova', phone: '+971 52 774 8021', email: 'elena.r@email.com', promoOptIn: true, points: 0, referrals: 0, freeVouchers: 0 },
+      'Tariq Al Mazrouei': { name: 'Tariq Al Mazrouei', phone: '+971 50 331 9904', email: 'tariq.m@email.com', promoOptIn: true, points: 0, referrals: 0, freeVouchers: 0 },
+      'Maya Lin': { name: 'Maya Lin', phone: '+971 58 602 4412', email: 'maya.lin@email.com', promoOptIn: false, points: 200, referrals: 0, freeVouchers: 0 }
+    };
+
+    let bookings = loadState(STORAGE_KEY, DEMO_BOOKINGS);
+    let loyaltyMap = loadState(LOYALTY_KEY, DEMO_LOYALTY);
+    let activeFilter = 'All';
+    let searchQuery = '';
+    let chartInstance = null;
+
+    let formSize = '1 BR';
+    let formService = 'Standard Clean';
+    let formPayment = 'Card';
+    let uploadedPhotos = [];
+
+    function loadState(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && (Array.isArray(parsed) ? parsed.length : Object.keys(parsed).length)) return parsed;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(fallback));
+    }
+
+    function saveAll() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(bookings));
+        localStorage.setItem(LOYALTY_KEY, JSON.stringify(loyaltyMap));
+      } catch (e) {}
+    }
+
+    function ensureClient(name, phone, email, promoOptIn) {
+      const key = Object.keys(loyaltyMap).find(k => k.toLowerCase() === name.trim().toLowerCase());
+      if (key) {
+        const rec = loyaltyMap[key];
+        if (phone && !rec.phone) rec.phone = phone;
+        if (email && !rec.email) rec.email = email;
+        if (typeof promoOptIn === 'boolean') rec.promoOptIn = promoOptIn;
+        return rec;
+      }
+      const cleanName = name.trim();
+      loyaltyMap[cleanName] = { name: cleanName, phone: phone || '', email: email || '', promoOptIn: promoOptIn !== false, points: 0, referrals: 0, freeVouchers: 0 };
+      return loyaltyMap[cleanName];
+    }
+
+    function getClientRecord(name) {
+      if (!name) return null;
+      const key = Object.keys(loyaltyMap).find(k => k.toLowerCase() === name.trim().toLowerCase());
+      return key ? loyaltyMap[key] : null;
+    }
+
+    function availableFreeCleans(rec) {
+      if (!rec) return 0;
+      return Math.floor(rec.points / 1000) + (rec.freeVouchers || 0);
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => toast.classList.add('hidden'), 3200);
+    }
+
+    function switchTab(tabName) {
+      const views = { dashboard: 'view-dashboard', booking: 'view-booking', loyalty: 'view-loyalty' };
+      const tabs = { dashboard: 'tab-dashboard', booking: 'tab-booking', loyalty: 'tab-loyalty' };
+
+      Object.keys(views).forEach(k => {
+        const active = k === tabName;
+        document.getElementById(views[k]).classList.toggle('hidden', !active);
+        const btn = document.getElementById(tabs[k]);
+        btn.className = active
+          ? 'px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition bg-white text-slate-900 shadow-sm flex items-center gap-1.5 whitespace-nowrap'
+          : 'px-2.5 sm:px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition text-slate-600 hover:text-slate-900 flex items-center gap-1.5 whitespace-nowrap';
+        btn.setAttribute('aria-selected', String(active));
+      });
+
+      if (tabName === 'dashboard') renderDashboard();
+      if (tabName === 'loyalty') renderLoyalty();
+      if (tabName === 'booking') refreshClientDatalist();
+    }
+
+    function refreshClientDatalist() {
+      const dl = document.getElementById('clients-datalist');
+      dl.innerHTML = Object.values(loyaltyMap).map(c => `<option value="${c.name}">`).join('');
+    }
+
+    function computeQuote() {
+      const p = PRICING[formSize];
+      const useSupplies = document.getElementById('opt-supplies').checked;
+      const oven = document.getElementById('opt-oven').checked;
+      const fridge = document.getElementById('opt-fridge').checked;
+      const windows = document.getElementById('opt-windows').checked;
+      const redeem = document.getElementById('opt-redeem-free').checked;
+
+      let base = 0;
+      let hrs = 0;
+      let supplies = 0;
+      if (formService === 'Standard Clean') {
+        hrs = p.stdHrs;
+        base = p.stdHrs * p.stdRate;
+        supplies = useSupplies ? hrs * 10 : 0;
+      } else if (formService === 'Deep Clean') {
+        hrs = p.deepHrs;
+        base = p.deep;
+        supplies = useSupplies ? 40 : 0;
+      } else {
+        hrs = p.deepHrs + 1;
+        base = p.move;
+        supplies = useSupplies ? 40 : 0;
+      }
+
+      const addons = (oven ? 90 : 0) + (fridge ? 55 : 0) + (windows ? 70 : 0);
+      const subtotal = base + supplies + addons;
+      const discount = redeem ? subtotal : 0;
+      const total = Math.max(0, subtotal - discount);
+      return { base, hrs, supplies, addons, discount, total, redeem };
+    }
+
+    function checkClientRewards() {
+      const name = document.getElementById('in-name').value;
+      const rec = getClientRecord(name);
+      const box = document.getElementById('redeem-box');
+      const chk = document.getElementById('opt-redeem-free');
+      const freeCount = availableFreeCleans(rec);
+
+      if (rec && freeCount > 0) {
+        box.classList.remove('hidden');
+        document.getElementById('redeem-title').textContent = `Redeem 1 Free Cleaning (${freeCount} available)`;
+        document.getElementById('redeem-sub').textContent = `${rec.points} pts · ${rec.freeVouchers || 0} referral voucher(s)`;
+      } else {
+        box.classList.add('hidden');
+        chk.checked = false;
+      }
+      updateQuoteUI();
+    }
+
+    function updateQuoteUI() {
+      const q = computeQuote();
+      document.getElementById('sum-duration').textContent = `${q.hrs} hrs`;
+      document.getElementById('sum-base-label').textContent = `${formSize} · ${formService}`;
+      document.getElementById('sum-base-val').textContent = `AED ${q.base}`;
+
+      const supTag = formService === 'Standard Clean' ? `+AED ${q.hrs * 10}` : '+AED 40';
+      document.getElementById('supplies-tag').textContent = supTag;
+
+      document.getElementById('sum-supplies-row').classList.toggle('hidden', q.supplies === 0);
+      document.getElementById('sum-supplies-val').textContent = `AED ${q.supplies}`;
+
+      document.getElementById('sum-addons-row').classList.toggle('hidden', q.addons === 0);
+      document.getElementById('sum-addons-val').textContent = `AED ${q.addons}`;
+
+      document.getElementById('sum-reward-row').classList.toggle('hidden', !q.redeem);
+      document.getElementById('sum-reward-val').textContent = `-AED ${q.discount}`;
+
+      document.getElementById('sum-total').textContent = q.redeem ? 'AED 0 (Free)' : `AED ${q.total}`;
+      document.getElementById('sum-points-earn').classList.toggle('hidden', q.redeem);
+      document.getElementById('sum-pay-note').innerHTML = q.redeem
+        ? 'Covered by your <strong>Free Cleaning Reward</strong>. No payment needed.'
+        : `Pay after cleaning via <strong>${formPayment}</strong>. Includes crew dispatch within Dubai.`;
+    }
+
+    function statusBadge(status) {
+      const map = {
+        'Pending': 'bg-amber-50 text-amber-700 border-amber-200',
+        'Confirmed': 'bg-teal-50 text-teal-700 border-teal-200',
+        'Completed': 'bg-sky-50 text-sky-700 border-sky-200',
+        'Cancelled': 'bg-slate-100 text-slate-500 border-slate-200 line-through'
+      };
+      return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border ${map[status] || map.Pending}">${status}</span>`;
+    }
+
+    function renderDashboard() {
+      const active = bookings.filter(b => b.status !== 'Cancelled');
+      const completed = bookings.filter(b => b.status === 'Completed');
+      const upcoming = bookings.filter(b => b.status === 'Pending' || b.status === 'Confirmed');
+
+      const totalRev = active.reduce((s, b) => s + b.total, 0);
+      const collectedRev = completed.reduce((s, b) => s + b.total, 0);
+      const avgRev = active.length ? Math.round(totalRev / active.length) : 0;
+
+      document.getElementById('kpi-total').textContent = active.length;
+      document.getElementById('kpi-breakeven').textContent = `${active.length} / 17 break-even goal`;
+      document.getElementById('kpi-revenue').textContent = `AED ${totalRev.toLocaleString()}`;
+      document.getElementById('kpi-avg').textContent = `Avg AED ${avgRev} / booking`;
+      document.getElementById('kpi-upcoming').textContent = upcoming.length;
+      document.getElementById('kpi-completed').textContent = completed.length;
+      document.getElementById('kpi-collected').textContent = `AED ${collectedRev.toLocaleString()} collected`;
+
+      // Cleaner workload
+      const loadEl = document.getElementById('cleaner-load');
+      const maxJobs = Math.max(4, ...CLEANERS.slice(1).map(c => active.filter(b => b.cleaner === c).length));
+      loadEl.innerHTML = CLEANERS.slice(1).map(name => {
+        const count = active.filter(b => b.cleaner === name).length;
+        const pct = Math.round((count / maxJobs) * 100);
+        return `
+          <div>
+            <div class="flex justify-between text-xs font-medium mb-1">
+              <span class="text-slate-700">${name}</span>
+              <span class="text-slate-500">${count} ${count === 1 ? 'job' : 'jobs'}</span>
+            </div>
+            <div class="h-2 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full bg-teal-600 rounded-full transition-all" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Chart
+      const svcLabels = ['Standard Clean', 'Deep Clean', 'Move-In / Out'];
+      const svcTotals = svcLabels.map(lbl => active.filter(b => b.service === lbl).reduce((s, b) => s + b.total, 0));
+      const ctx = document.getElementById('revenue-chart').getContext('2d');
+      if (chartInstance) {
+        chartInstance.data.datasets[0].data = svcTotals;
+        chartInstance.update();
+      } else {
+        chartInstance = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: svcLabels,
+            datasets: [{
+              label: 'Revenue (AED)',
+              data: svcTotals,
+              backgroundColor: ['#0d9488', '#0284c7', '#6366f1'],
+              borderRadius: 8,
+              barThickness: 42
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: { beginAtZero: true, grid: { color: '#f1f5f9' } },
+              x: { grid: { display: false } }
+            }
+          }
+        });
+      }
+
+      // Table
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = bookings.filter(b => {
+        const matchStatus = activeFilter === 'All' || b.status === activeFilter;
+        const matchSearch = !q ||
+          b.client.toLowerCase().includes(q) ||
+          b.area.toLowerCase().includes(q) ||
+          b.unit.toLowerCase().includes(q) ||
+          b.id.toLowerCase().includes(q);
+        return matchStatus && matchSearch;
+      });
+
+      const tbody = document.getElementById('bookings-tbody');
+      const empty = document.getElementById('empty-state');
+      if (!filtered.length) {
+        tbody.innerHTML = '';
+        empty.classList.remove('hidden');
+      } else {
+        empty.classList.add('hidden');
+        tbody.innerHTML = filtered.map(b => {
+          const photoCount = (b.photos && b.photos.length) || 0;
+          return `
+          <tr class="hover:bg-slate-50/70 transition">
+            <td class="py-3.5 px-4">
+              <div class="font-medium text-slate-900 flex items-center gap-1.5 flex-wrap">
+                <span>${b.client}</span>
+                <span class="text-xs text-slate-400 font-normal">${b.id}</span>
+                ${photoCount ? `<button type="button" data-view-photos="${b.id}" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs"><i data-lucide="image" class="w-3 h-3"></i>${photoCount}</button>` : ''}
+              </div>
+              <div class="text-xs text-slate-500">${b.area} · ${b.unit}</div>
+              ${b.referredBy ? `<div class="text-xs text-sky-600 mt-0.5">Referred by ${b.referredBy}</div>` : ''}
+              ${b.review ? `<div class="text-xs text-amber-600 mt-0.5 flex items-center gap-1"><span>★ ${b.review.rating}/5</span><span class="text-slate-500 truncate max-w-[190px]">"${b.review.comment}"</span></div>` : ''}
+            </td>
+            <td class="py-3.5 px-4">
+              <div class="font-medium text-slate-800">${b.service}</div>
+              <div class="text-xs text-slate-500">${b.size}</div>
+            </td>
+            <td class="py-3.5 px-4 whitespace-nowrap">
+              <div class="text-slate-800">${b.date}</div>
+              <div class="text-xs text-slate-500">${b.slot}</div>
+            </td>
+            <td class="py-3.5 px-4">
+              <select data-assign="${b.id}" class="text-xs border border-slate-200 rounded-lg px-2 py-1.5 bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
+                ${CLEANERS.map(c => `<option value="${c}" ${b.cleaner === c ? 'selected' : ''}>${c}</option>`).join('')}
+              </select>
+            </td>
+            <td class="py-3.5 px-4 font-semibold text-slate-900 whitespace-nowrap">
+              ${b.redeemedFree ? '<span class="text-teal-700">AED 0 (Reward)</span>' : `AED ${b.total}`}
+              <div class="text-xs font-normal text-slate-500">${b.redeemedFree ? 'Free Reward' : `${b.paymentMethod || 'Card'} · ${b.paymentStatus || 'Unpaid'}`}</div>
+              ${b.pointsAwarded ? '<div class="text-xs font-normal text-teal-600">+200 pts</div>' : ''}
+            </td>
+            <td class="py-3.5 px-4">${statusBadge(b.status)}</td>
+            <td class="py-3.5 px-4 text-right whitespace-nowrap">
+              <div class="inline-flex items-center gap-1">
+                ${b.status === 'Pending' ? `<button type="button" data-action="confirm" data-id="${b.id}" class="px-2.5 py-1 text-xs font-medium rounded-lg bg-teal-50 text-teal-700 hover:bg-teal-100">Confirm</button>` : ''}
+                ${b.status === 'Confirmed' ? `<button type="button" data-action="complete" data-id="${b.id}" class="px-2.5 py-1 text-xs font-medium rounded-lg bg-sky-50 text-sky-700 hover:bg-sky-100">Complete</button>` : ''}
+                ${b.status === 'Completed' && !b.redeemedFree && b.paymentStatus !== 'Paid' ? `<button type="button" data-action="pay" data-id="${b.id}" class="px-2.5 py-1 text-xs font-medium rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100">Mark Paid</button>` : ''}
+                ${b.status === 'Completed' && !b.review ? `<button type="button" data-action="review" data-id="${b.id}" class="px-2.5 py-1 text-xs font-medium rounded-lg bg-amber-50 text-amber-700 hover:bg-amber-100">Review</button>` : ''}
+                <button type="button" data-action="receipt" data-id="${b.id}" class="px-2 py-1 text-xs rounded-lg text-slate-500 hover:bg-slate-100">Receipt</button>
+                ${b.status !== 'Cancelled' && b.status !== 'Completed' ? `<button type="button" data-action="cancel" data-id="${b.id}" class="px-2 py-1 text-xs rounded-lg text-slate-500 hover:bg-slate-100">Cancel</button>` : ''}
+              </div>
+            </td>
+          </tr>
+        `;
+        }).join('');
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderLoyalty() {
+      const tbody = document.getElementById('loyalty-tbody');
+      const list = Object.values(loyaltyMap).sort((a, b) => (b.points + (b.freeVouchers || 0) * 1000) - (a.points + (a.freeVouchers || 0) * 1000));
+      tbody.innerHTML = list.map(c => {
+        const ptsPct = Math.min(100, Math.round(((c.points % 1000 || (c.points >= 1000 ? 1000 : 0)) / 1000) * 100));
+        const refPct = Math.min(100, Math.round((c.referrals / 4) * 100));
+        const freeTotal = availableFreeCleans(c);
+        return `
+          <tr class="hover:bg-slate-50/70">
+            <td class="py-3.5 px-4">
+              <div class="font-medium text-slate-900 flex items-center gap-1.5">
+                <span>${c.name}</span>
+                ${c.promoOptIn !== false ? '<span class="px-1.5 py-0.5 rounded bg-teal-50 text-teal-700 text-[10px] font-medium">Promo OK</span>' : ''}
+              </div>
+              <div class="text-xs text-slate-500">${c.phone || '—'} · ${c.email || '—'}</div>
+            </td>
+            <td class="py-3.5 px-4 min-w-[170px]">
+              <div class="flex justify-between text-xs font-medium mb-1">
+                <span>${c.points.toLocaleString()} pts</span>
+                <span class="text-slate-400">1,000 goal</span>
+              </div>
+              <div class="h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full bg-teal-600 rounded-full" style="width: ${ptsPct}%"></div>
+              </div>
+            </td>
+            <td class="py-3.5 px-4 min-w-[150px]">
+              <div class="flex justify-between text-xs font-medium mb-1">
+                <span>${c.referrals} / 4 friends</span>
+                <span class="text-slate-400">4 goal</span>
+              </div>
+              <div class="h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full bg-sky-600 rounded-full" style="width: ${refPct}%"></div>
+              </div>
+            </td>
+            <td class="py-3.5 px-4">
+              ${freeTotal > 0
+                ? `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-teal-50 text-teal-700 border border-teal-200">${freeTotal} Free Clean Ready</span>`
+                : `<span class="text-xs text-slate-400">None yet</span>`}
+            </td>
+            <td class="py-3.5 px-4 text-right">
+              <button type="button" data-book-client="${c.name}" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-800">
+                ${freeTotal > 0 ? 'Redeem &amp; Book' : 'Book Clean'}
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderPhotoPreviews() {
+      const el = document.getElementById('photo-previews');
+      el.innerHTML = uploadedPhotos.map((src, idx) => `
+        <div class="relative group rounded-xl overflow-hidden border border-slate-200 aspect-square bg-slate-100">
+          <img src="${src}" alt="Apartment preview ${idx + 1}" class="w-full h-full object-cover" />
+          <button type="button" data-rm-photo="${idx}" class="absolute top-1 right-1 w-6 h-6 rounded-full bg-slate-900/75 text-white text-xs flex items-center justify-center hover:bg-slate-900">×</button>
+        </div>
+      `).join('');
+    }
+
+    // Navigation & global actions
+    document.getElementById('tab-dashboard').addEventListener('click', () => switchTab('dashboard'));
+    document.getElementById('tab-booking').addEventListener('click', () => switchTab('booking'));
+    document.getElementById('tab-loyalty').addEventListener('click', () => switchTab('loyalty'));
+    document.getElementById('btn-quick-book').addEventListener('click', () => switchTab('booking'));
+
+    document.getElementById('btn-reset-demo').addEventListener('click', () => {
+      bookings = JSON.parse(JSON.stringify(DEMO_BOOKINGS));
+      loyaltyMap = JSON.parse(JSON.stringify(DEMO_LOYALTY));
+      saveAll();
+      renderDashboard();
+      showToast('Demo bookings & loyalty data restored');
+    });
+
+    document.getElementById('status-filters').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-filter]');
+      if (!btn) return;
+      activeFilter = btn.dataset.filter;
+      document.querySelectorAll('.filter-btn').forEach(b => {
+        const active = b === btn;
+        b.className = active
+          ? 'filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-900 text-white'
+          : 'filter-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-700 hover:bg-slate-200';
+      });
+      renderDashboard();
+    });
+
+    document.getElementById('search-input').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderDashboard();
+    });
+
+    document.getElementById('bookings-tbody').addEventListener('change', (e) => {
+      const sel = e.target.closest('[data-assign]');
+      if (!sel) return;
+      const item = bookings.find(b => b.id === sel.dataset.assign);
+      if (item) {
+        item.cleaner = sel.value;
+        saveAll();
+        renderDashboard();
+        showToast(`Assigned ${item.id} to ${sel.value}`);
+      }
+    });
+
+    document.getElementById('bookings-tbody').addEventListener('click', (e) => {
+      const photoBtn = e.target.closest('[data-view-photos]');
+      if (photoBtn) {
+        const item = bookings.find(b => b.id === photoBtn.dataset.viewPhotos);
+        if (item && item.photos && item.photos.length) {
+          document.getElementById('photo-modal-title').textContent = `${item.client} — ${item.id}`;
+          document.getElementById('photo-modal-sub').textContent = `${item.area} · ${item.unit}`;
+          document.getElementById('photo-modal-grid').innerHTML = item.photos.map(src => `<img src="${src}" alt="Apartment photo" class="w-full h-52 object-cover rounded-xl border border-slate-200" />`).join('');
+          document.getElementById('photo-modal').classList.remove('hidden');
+        }
+        return;
+      }
+
+      const btn = e.target.closest('[data-action]');
+      if (!btn) return;
+      const item = bookings.find(b => b.id === btn.dataset.id);
+      if (!item) return;
+      const act = btn.dataset.action;
+
+      if (act === 'confirm') {
+        item.status = 'Confirmed';
+        showToast(`Booking ${item.id} confirmed`);
+      } else if (act === 'pay') {
+        item.paymentStatus = 'Paid';
+        saveAll();
+        renderDashboard();
+        openReceiptModal(item, 'payment');
+        return;
+      } else if (act === 'receipt') {
+        openReceiptModal(item, item.paymentStatus === 'Paid' ? 'payment' : 'booking');
+        return;
+      } else if (act === 'review') {
+        openReviewModal(item);
+        return;
+      } else if (act === 'cancel') {
+        item.status = 'Cancelled';
+        showToast(`Booking ${item.id} cancelled`);
+      } else if (act === 'complete') {
+        item.status = 'Completed';
+        let msg = `Booking ${item.id} completed`;
+        if (!item.redeemedFree && !item.pointsAwarded) {
+          const clientRec = ensureClient(item.client, item.phone);
+          clientRec.points += 200;
+          item.pointsAwarded = true;
+          msg += ' · +200 pts awarded';
+        }
+        if (item.referredBy && !item.referralCredited) {
+          const refRec = ensureClient(item.referredBy, '');
+          refRec.referrals += 1;
+          item.referralCredited = true;
+          if (refRec.referrals >= 4) {
+            refRec.referrals -= 4;
+            refRec.freeVouchers = (refRec.freeVouchers || 0) + 1;
+            msg += ` · ${refRec.name} unlocked a Free Clean!`;
+          } else {
+            msg += ` · ${refRec.name} (${refRec.referrals}/4 referrals)`;
+          }
+        }
+        showToast(msg);
+      }
+      saveAll();
+      renderDashboard();
+    });
+
+    document.getElementById('btn-close-modal').addEventListener('click', () => {
+      document.getElementById('photo-modal').classList.add('hidden');
+    });
+
+    let activeReceiptText = '';
+    function openReceiptModal(item, kind) {
+      const isPay = kind === 'payment';
+      document.getElementById('receipt-title').textContent = isPay ? 'Payment Confirmation' : 'Booking Confirmation';
+      document.getElementById('receipt-sub').textContent = `Confirmation ready for ${item.email || item.phone}`;
+      const amountLabel = item.redeemedFree ? 'AED 0 (Free Reward)' : `AED ${item.total}`;
+      document.getElementById('receipt-body').innerHTML = `
+        <div class="flex justify-between"><span class="text-slate-500">Booking ID</span><span class="font-semibold">${item.id}</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">Client</span><span class="font-medium">${item.client}</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">Contact</span><span class="text-xs text-slate-700">${item.phone}${item.email ? ' · ' + item.email : ''}</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">Service</span><span class="font-medium">${item.size} · ${item.service}</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">Schedule</span><span>${item.date} at ${item.slot}</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">Payment</span><span class="font-medium">${item.paymentMethod || 'Card'} (${item.paymentStatus || 'Unpaid'})</span></div>
+        <div class="flex justify-between border-t border-slate-200 pt-2 mt-2"><span class="font-semibold">Total</span><span class="font-bold text-teal-700">${amountLabel}</span></div>
+      `;
+      activeReceiptText = isPay
+        ? `CleanFlow Dubai Payment Receipt (${item.id}): Thank you ${item.client}! Payment of ${amountLabel} via ${item.paymentMethod || 'Card'} is confirmed. You earned +200 loyalty points (1,000 pts = 1 free clean).`
+        : `CleanFlow Dubai Booking Confirmed (${item.id}): Hi ${item.client}, your ${item.size} ${item.service} is booked for ${item.date} at ${item.slot} (${item.area}, ${item.unit}). Total ${amountLabel} payable after cleaning via ${item.paymentMethod || 'Card'}.`;
+      document.getElementById('receipt-modal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function copyTextFallback(txt) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).catch(() => {});
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = txt;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+    }
+
+    document.getElementById('btn-close-receipt').addEventListener('click', () => document.getElementById('receipt-modal').classList.add('hidden'));
+    document.getElementById('btn-done-receipt').addEventListener('click', () => document.getElementById('receipt-modal').classList.add('hidden'));
+    document.getElementById('btn-copy-receipt').addEventListener('click', () => {
+      copyTextFallback(activeReceiptText);
+      showToast('Confirmation copied for WhatsApp / Email');
+    });
+
+    let reviewingId = null;
+    let reviewRating = 5;
+    function renderStars(val) {
+      document.querySelectorAll('#star-picker .star-btn').forEach(btn => {
+        const n = Number(btn.dataset.star);
+        const svg = btn.querySelector('svg');
+        if (svg) {
+          svg.classList.toggle('fill-amber-400', n <= val);
+          svg.classList.toggle('text-amber-400', n <= val);
+          svg.classList.toggle('text-slate-300', n > val);
+        }
+      });
+    }
+    function openReviewModal(item) {
+      reviewingId = item.id;
+      reviewRating = 5;
+      document.getElementById('review-sub').textContent = `${item.client} · ${item.size} ${item.service}`;
+      document.getElementById('in-review-comment').value = '';
+      document.getElementById('review-modal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+      renderStars(5);
+    }
+    document.getElementById('star-picker').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-star]');
+      if (!btn) return;
+      reviewRating = Number(btn.dataset.star);
+      renderStars(reviewRating);
+    });
+    document.getElementById('btn-close-review').addEventListener('click', () => document.getElementById('review-modal').classList.add('hidden'));
+    document.getElementById('review-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const item = bookings.find(b => b.id === reviewingId);
+      if (item) {
+        item.review = { rating: reviewRating, comment: document.getElementById('in-review-comment').value.trim() };
+        saveAll();
+        renderDashboard();
+        showToast(`Review (${reviewRating}/5 ★) saved for ${item.id}`);
+      }
+      document.getElementById('review-modal').classList.add('hidden');
+    });
+
+    document.getElementById('btn-copy-promos').addEventListener('click', () => {
+      const opted = Object.values(loyaltyMap).filter(c => c.promoOptIn !== false);
+      const lines = opted.map(c => `${c.name}, ${c.phone || ''}, ${c.email || ''}`).join('\n');
+      copyTextFallback(lines);
+      showToast(`Copied ${opted.length} promo contacts (phone + email)`);
+    });
+
+    document.getElementById('loyalty-tbody').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-book-client]');
+      if (!btn) return;
+      const rec = getClientRecord(btn.dataset.bookClient);
+      switchTab('booking');
+      if (rec) {
+        document.getElementById('in-name').value = rec.name;
+        document.getElementById('in-phone').value = rec.phone || '';
+        document.getElementById('in-email').value = rec.email || '';
+        document.getElementById('opt-promo').checked = rec.promoOptIn !== false;
+        checkClientRewards();
+        if (availableFreeCleans(rec) > 0) {
+          document.getElementById('opt-redeem-free').checked = true;
+          updateQuoteUI();
+        }
+      }
+    });
+
+    // Booking form listeners
+    document.getElementById('size-group').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-size]');
+      if (!btn) return;
+      formSize = btn.dataset.size;
+      document.querySelectorAll('.size-btn').forEach(b => {
+        const active = b === btn;
+        b.className = active
+          ? 'size-btn py-2.5 px-3 rounded-xl border-2 border-teal-600 bg-teal-50 text-teal-800 text-sm font-semibold transition'
+          : 'size-btn py-2.5 px-3 rounded-xl border border-slate-200 text-sm font-medium hover:border-teal-500 transition';
+      });
+      updateQuoteUI();
+    });
+
+    document.getElementById('service-group').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-service]');
+      if (!btn) return;
+      formService = btn.dataset.service;
+      document.querySelectorAll('.service-btn').forEach(b => {
+        const active = b === btn;
+        b.className = active
+          ? 'service-btn p-3 rounded-xl border-2 border-teal-600 bg-teal-50 text-left transition'
+          : 'service-btn p-3 rounded-xl border border-slate-200 text-left hover:border-teal-500 transition';
+      });
+      updateQuoteUI();
+    });
+
+    document.getElementById('payment-group').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-payment]');
+      if (!btn) return;
+      formPayment = btn.dataset.payment;
+      document.querySelectorAll('.pay-btn').forEach(b => {
+        const active = b === btn;
+        b.className = active
+          ? 'pay-btn py-2.5 px-3 rounded-xl border-2 border-teal-600 bg-teal-50 text-teal-800 text-sm font-semibold transition flex items-center justify-center gap-1.5'
+          : 'pay-btn py-2.5 px-3 rounded-xl border border-slate-200 text-sm font-medium hover:border-teal-500 transition flex items-center justify-center gap-1.5';
+      });
+      updateQuoteUI();
+    });
+
+    ['opt-supplies', 'opt-oven', 'opt-fridge', 'opt-windows', 'opt-redeem-free'].forEach(id => {
+      document.getElementById(id).addEventListener('change', updateQuoteUI);
+    });
+
+    document.getElementById('in-name').addEventListener('input', checkClientRewards);
+
+    document.getElementById('in-photos').addEventListener('change', (e) => {
+      const files = Array.from(e.target.files || []).slice(0, 5);
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          if (typeof reader.result === 'string') {
+            uploadedPhotos.push(reader.result);
+            renderPhotoPreviews();
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+      e.target.value = '';
+    });
+
+    document.getElementById('photo-previews').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-rm-photo]');
+      if (!btn) return;
+      uploadedPhotos.splice(Number(btn.dataset.rmPhoto), 1);
+      renderPhotoPreviews();
+    });
+
+    document.getElementById('booking-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const q = computeQuote();
+      const clientName = document.getElementById('in-name').value.trim();
+      const clientPhone = document.getElementById('in-phone').value.trim();
+      const clientEmail = document.getElementById('in-email').value.trim();
+      const promoOptIn = document.getElementById('opt-promo').checked;
+      const referredBy = document.getElementById('in-referred-by').value.trim();
+      const clientRec = ensureClient(clientName, clientPhone, clientEmail, promoOptIn);
+
+      if (q.redeem) {
+        if ((clientRec.freeVouchers || 0) > 0) {
+          clientRec.freeVouchers -= 1;
+        } else if (clientRec.points >= 1000) {
+          clientRec.points -= 1000;
+        }
+      }
+
+      const nextNum = 1041 + bookings.length + Math.floor(Math.random() * 5);
+      const newBooking = {
+        id: `CF-${nextNum}`,
+        client: clientName,
+        phone: clientPhone,
+        email: clientEmail,
+        promoOptIn: promoOptIn,
+        area: document.getElementById('in-area').value,
+        unit: document.getElementById('in-unit').value.trim(),
+        size: formSize,
+        service: formService,
+        date: document.getElementById('in-date').value,
+        slot: document.getElementById('in-slot').value,
+        cleaner: 'Unassigned',
+        total: q.total,
+        status: 'Pending',
+        referredBy: referredBy,
+        pointsAwarded: false,
+        referralCredited: false,
+        redeemedFree: q.redeem,
+        paymentMethod: formPayment,
+        paymentStatus: q.redeem ? 'Paid' : 'Unpaid',
+        photos: [...uploadedPhotos]
+      };
+      bookings.unshift(newBooking);
+      saveAll();
+      e.target.reset();
+      uploadedPhotos = [];
+      renderPhotoPreviews();
+      document.getElementById('opt-supplies').checked = true;
+      document.getElementById('redeem-box').classList.add('hidden');
+      document.getElementById('in-date').value = '2026-12-08';
+      updateQuoteUI();
+      document.getElementById('opt-promo').checked = true;
+      switchTab('dashboard');
+      openReceiptModal(newBooking, 'booking');
+    });
+
+    // QR Code Modal & Scan Simulation
+    let qrMode = 'whatsapp';
+    function getQRTarget() {
+      if (qrMode === 'whatsapp') {
+        const digits = (document.getElementById('in-qr-wa').value || '').replace(/[^0-9]/g, '') || '971501234567';
+        return `https://wa.me/${digits}?text=Hi%2C%20I%20would%20like%20to%20book%20an%20apartment%20cleaning`;
+      }
+      return document.getElementById('in-qr-url').value.trim() || 'https://glangeartrading.vercel.app/cleanflow.html#book';
+    }
+
+    function renderQRCode() {
+      const container = document.getElementById('qr-container');
+      const url = getQRTarget();
+      document.getElementById('qr-caption').textContent = url;
+      container.innerHTML = '';
+      if (window.QRCode) {
+        new QRCode(container, {
+          text: url,
+          width: 180,
+          height: 180,
+          colorDark: '#0f172a',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      }
+    }
+
+    document.getElementById('qr-mode-group').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-qrmode]');
+      if (!btn) return;
+      qrMode = btn.dataset.qrmode;
+      document.querySelectorAll('.qr-mode-btn').forEach(b => {
+        const active = b === btn;
+        b.className = active
+          ? 'qr-mode-btn flex-1 py-1.5 px-2.5 rounded-lg text-xs font-medium bg-white text-slate-900 shadow-sm'
+          : 'qr-mode-btn flex-1 py-1.5 px-2.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900';
+      });
+      document.getElementById('qr-wa-wrap').classList.toggle('hidden', qrMode !== 'whatsapp');
+      document.getElementById('qr-url-wrap').classList.toggle('hidden', qrMode !== 'website');
+      renderQRCode();
+    });
+
+    document.getElementById('btn-open-qr').addEventListener('click', () => {
+      document.getElementById('qr-modal').classList.remove('hidden');
+      renderQRCode();
+      if (window.lucide) lucide.createIcons();
+    });
+    document.getElementById('btn-close-qr').addEventListener('click', () => {
+      document.getElementById('qr-modal').classList.add('hidden');
+    });
+    document.getElementById('in-qr-url').addEventListener('input', renderQRCode);
+    document.getElementById('in-qr-wa').addEventListener('input', renderQRCode);
+    document.getElementById('btn-test-qr').addEventListener('click', () => {
+      document.getElementById('qr-modal').classList.add('hidden');
+      switchTab('booking');
+      showToast('QR scan opened New Booking — ready to test!');
+    });
+    document.getElementById('btn-download-qr').addEventListener('click', () => {
+      const canvas = document.querySelector('#qr-container canvas');
+      const img = document.querySelector('#qr-container img');
+      const dataUrl = canvas ? canvas.toDataURL('image/png') : (img ? img.src : '');
+      if (!dataUrl) return;
+      const a = document.createElement('a');
+      a.href = dataUrl;
+      a.download = 'cleanflow-booking-qr.png';
+      a.click();
+      showToast('QR code PNG downloaded');
+    });
+
+    // Init
+    if (window.location.hash === '#book' || window.location.search.includes('book=1')) {
+      switchTab('booking');
+    }
+    document.getElementById('in-date').value = '2026-12-08';
+    refreshClientDatalist();
+    updateQuoteUI();
+    renderDashboard();
+    if (window.lucide) lucide.createIcons();
+  </script>
+</body>
+</html>
