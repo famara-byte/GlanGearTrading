@@ -8,6 +8,7 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1355,6 +1356,26 @@
           headers: { apikey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZmaXdxbnN1ZnN1cm9wb3FqbnNtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU0ODYxMDAsImV4cCI6MjExMTA2MjEwMH0.su55a-FRoLkNpGaUEIrFmx8HNQdoIX4ukAUD0cypO4w', Authorization: 'Bearer <redacted>', 'Content-Type': 'application/json', Prefer: 'return=minimal' },
           body: JSON.stringify({ data: dbBooking })
         }).catch(function(){});
+      } catch (e) {}
+      // Booking confirmation email (EmailJS) — never blocks the booking itself
+      try {
+        if (clientEmail && window.emailjs) {
+          emailjs.init({ publicKey: 'wFBpTkk5sqMjIIXpX' });
+          emailjs.send('service_brmvkdy', 'template_iv4ifr8', {
+            to_email: clientEmail,
+            to_name: clientName,
+            booking_ref: newBooking.id,
+            service: newBooking.service,
+            size: newBooking.size,
+            date: newBooking.date,
+            slot: newBooking.slot,
+            area: newBooking.area,
+            unit: newBooking.unit,
+            total: newBooking.total,
+            payment_method: newBooking.paymentMethod,
+            dashboard_url: 'https://glangeartrading.vercel.app/cleanflow.html#dashboard'
+          }).catch(function(){});
+        }
       } catch (e) {}
       if (window.__CF_CLIENT_MODE) {
         try { localStorage.setItem('cf_client_identity', JSON.stringify({ phone: clientPhone, email: clientEmail })); } catch (e) {}
