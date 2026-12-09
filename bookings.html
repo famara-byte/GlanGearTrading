@@ -126,7 +126,17 @@ footer b{color:#fff}
 .ctaband p{opacity:.92;margin-top:8px}
 .ctaband .row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:22px}
 
-</style></head><body>
+ body.locked>*:not(#gate){display:none!important}</style></head><body class="locked">
+<div id="gate" style="position:fixed;inset:0;z-index:200;background:#0d3b4c;display:flex;align-items:center;justify-content:center;padding:20px">
+ <div style="background:#fff;border-radius:16px;padding:28px;max-width:320px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.3)">
+  <div style="font-size:30px">🔒</div>
+  <h2 style="color:#0d3b4c;margin:8px 0 4px">Team access</h2>
+  <p style="color:#5b7280;font-size:14px">Enter the team PIN to see bookings.</p>
+  <input id="gatePin" type="password" inputmode="numeric" placeholder="PIN" style="margin-top:14px;width:100%;padding:11px;border:1.5px solid #d5e2e6;border-radius:9px;font-size:16px;text-align:center">
+  <button id="gateBtn" class="btn" style="width:100%;margin-top:12px">Unlock</button>
+  <p id="gateErr" style="color:#c0392b;font-size:13.5px;margin-top:8px"></p>
+ </div>
+</div>
 <header><div class="nav"><div class="logo">GLAM GEAR <span>TRADING</span></div><nav class="navlinks"><a href="index.html">Home</a><a href="uae.html">UAE</a><a href="gambia.html">The Gambia</a><a href="senegal.html">Senegal</a></nav></div></header>
 <section class="wrap"><h2 class="title">Team bookings</h2>
 <p class="sub">Every booking sent from the website lands here — newest first. This page refreshes itself every 20 seconds.</p>
@@ -253,5 +263,17 @@ document.getElementById('cfList').addEventListener('click', async function(e){
   setTimeout(()=>{ b.dataset.armed = ''; b.textContent = 'Delete'; b.style.background = '#f3f6f7'; }, 3000);
  }
 });
-load(); loadSg(); loadCf(); setInterval(function(){ load(); loadSg(); loadCf(); }, 20000);
+function startTeam(){ load(); loadSg(); loadCf(); setInterval(function(){ load(); loadSg(); loadCf(); }, 20000); }
+</script>
+<script>
+const GATE_HASH = 'ebdac3c98535aaf946e697680be79579e80a17d5e993ba9779cba0eae39a63ff';
+async function gateSha(s){ const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return Array.from(new Uint8Array(b)).map(function(x){ return x.toString(16).padStart(2,'0'); }).join(''); }
+function gateOpen(){ document.body.classList.remove('locked'); const g = document.getElementById('gate'); if(g) g.style.display = 'none'; if(window.startTeam) startTeam(); }
+document.getElementById('gateBtn').addEventListener('click', async function(){
+ const pin = document.getElementById('gatePin').value.trim();
+ if(await gateSha(pin) === GATE_HASH){ sessionStorage.setItem('ggt-team','1'); gateOpen(); }
+ else document.getElementById('gateErr').textContent = 'Wrong PIN — try again.';
+});
+document.getElementById('gatePin').addEventListener('keydown', function(e){ if(e.key === 'Enter') document.getElementById('gateBtn').click(); });
+if(sessionStorage.getItem('ggt-team') === '1') gateOpen();
 </script></body></html>
