@@ -14,6 +14,9 @@
   <style>
     body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
   </style>
+  <style>
+    body.client-mode nav[role="tablist"] { display: none !important; }
+  </style>
 </head>
 <body class="bg-slate-50 text-slate-900 min-h-screen antialiased">
   <!-- Top Navigation -->
@@ -521,6 +524,20 @@
           </p>
         </aside>
       </div>
+
+      <!-- CLIENT MODE: my previous bookings (only visible via the QR / #book link) -->
+      <div id="my-bookings-panel" class="hidden mt-6 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6">
+        <h2 class="text-lg font-bold text-slate-900">My Bookings</h2>
+        <p class="text-sm text-slate-500 mt-1">Your previous bookings with CleanFlow. Enter the WhatsApp number or email you booked with.</p>
+        <form id="my-bookings-form" class="flex flex-col sm:flex-row gap-2 mt-4">
+          <input id="my-phone" type="tel" placeholder="WhatsApp number" class="flex-1 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm" />
+          <input id="my-email" type="email" placeholder="Email" class="flex-1 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm" />
+          <button type="submit" class="bg-teal-600 hover:bg-teal-700 text-white font-medium text-sm px-4 py-2.5 rounded-xl whitespace-nowrap">Show my bookings</button>
+        </form>
+        <div id="my-points" class="hidden mt-4 text-sm font-medium text-teal-700 bg-teal-50 rounded-lg px-3 py-2"></div>
+        <div id="my-bookings-list" class="mt-4 space-y-3"></div>
+        <p id="my-bookings-empty" class="hidden mt-4 text-sm text-slate-500">No bookings found for that number/email yet.</p>
+      </div>
     </section>
 
     <!-- LOYALTY & REFERRALS VIEW -->
@@ -665,6 +682,7 @@
     }
 
     function switchTab(tabName) {
+      if (window.__CF_CLIENT_MODE && tabName !== 'booking') tabName = 'booking';
       const views = { dashboard: 'view-dashboard', booking: 'view-booking', loyalty: 'view-loyalty' };
       const tabs = { dashboard: 'tab-dashboard', booking: 'tab-booking', loyalty: 'tab-loyalty' };
 
@@ -1302,6 +1320,18 @@
       };
       bookings.unshift(newBooking);
       saveAll();
+      try {
+        const dbBooking = Object.assign({}, newBooking); delete dbBooking.photos;
+        fetch('https://ffiwqnsufsuropoqjnsm.supabase.co/rest/v1/cleanflow_bookings', {
+          method: 'POST',
+          headers: { apikey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZmaXdxbnN1ZnN1cm9wb3FqbnNtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU0ODYxMDAsImV4cCI6MjExMTA2MjEwMH0.su55a-FRoLkNpGaUEIrFmx8HNQdoIX4ukAUD0cypO4w', Authorization: 'Bearer <redacted>', 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+          body: JSON.stringify({ data: dbBooking })
+        }).catch(function(){});
+      } catch (e) {}
+      if (window.__CF_CLIENT_MODE) {
+        try { localStorage.setItem('cf_client_identity', JSON.stringify({ phone: clientPhone, email: clientEmail })); } catch (e) {}
+        setTimeout(function(){ loadMyBookings(); }, 800);
+      }
       e.target.reset();
       uploadedPhotos = [];
       renderPhotoPreviews();
@@ -1383,9 +1413,71 @@
       showToast('QR code PNG downloaded');
     });
 
+    // Client mode (QR code link): the client sees ONLY the booking form and their own previous bookings
+    const CF_SB_URL = 'https://ffiwqnsufsuropoqjnsm.supabase.co';
+    const CF_SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZmaXdxbnN1ZnN1cm9wb3FqbnNtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU0ODYxMDAsImV4cCI6MjExMTA2MjEwMH0.su55a-FRoLkNpGaUEIrFmx8HNQdoIX4ukAUD0cypO4w';
+    window.__CF_CLIENT_MODE = window.location.hash === '#book' || window.location.search.includes('book=1');
+
+    function cfGetIdentity() { try { return JSON.parse(localStorage.getItem('cf_client_identity') || 'null'); } catch (e) { return null; } }
+    function cfSameDigits(a, b) { return !!a && !!b && String(a).replace(/[^0-9]/g, '') === String(b).replace(/[^0-9]/g, ''); }
+    function cfEsc(s) { return (s == null ? '' : String(s)).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+
+    async function loadMyBookings() {
+      const listEl = document.getElementById('my-bookings-list');
+      const emptyEl = document.getElementById('my-bookings-empty');
+      const pointsEl = document.getElementById('my-points');
+      if (!listEl) return;
+      const idf = cfGetIdentity();
+      if (!idf || (!idf.phone && !idf.email)) { listEl.innerHTML = ''; emptyEl.classList.add('hidden'); pointsEl.classList.add('hidden'); return; }
+      const phoneEl = document.getElementById('my-phone'); if (phoneEl && !phoneEl.value) phoneEl.value = idf.phone || '';
+      const emailEl = document.getElementById('my-email'); if (emailEl && !emailEl.value) emailEl.value = idf.email || '';
+      const match = b => (idf.phone && cfSameDigits(b.phone, idf.phone)) || (idf.email && b.email && String(b.email).toLowerCase() === String(idf.email).toLowerCase());
+      let mine = bookings.filter(match);
+      const seen = new Set(mine.map(b => b.id));
+      try {
+        const headers = { apikey: CF_SB_KEY, Authorization: 'Bearer ' + CF_SB_KEY };
+        const queries = [];
+        if (idf.phone) queries.push(encodeURIComponent('data->>phone') + '=eq.' + encodeURIComponent(idf.phone));
+        if (idf.email) queries.push(encodeURIComponent('data->>email') + '=eq.' + encodeURIComponent(idf.email));
+        for (const q of queries) {
+          const r = await fetch(CF_SB_URL + '/rest/v1/cleanflow_bookings?select=created_at,data&order=created_at.desc&limit=100&' + q, { headers });
+          if (!r.ok) continue;
+          const rows = await r.json();
+          for (const row of rows) { const d = row.data || {}; if (d.id && !seen.has(d.id)) { seen.add(d.id); mine.push(d); } }
+        }
+      } catch (e) {}
+      mine.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+      const rec = Object.values(loyaltyMap).find(c => (idf.phone && cfSameDigits(c.phone, idf.phone)) || (idf.email && c.email && String(c.email).toLowerCase() === String(idf.email).toLowerCase()));
+      if (rec) {
+        pointsEl.textContent = 'Your loyalty: ' + (rec.points || 0) + ' points' + ((rec.freeVouchers || 0) > 0 ? ' · ' + rec.freeVouchers + ' free clean voucher(s)' : '') + ' — 1,000 points = 1 free clean';
+        pointsEl.classList.remove('hidden');
+      } else { pointsEl.classList.add('hidden'); }
+      if (!mine.length) { listEl.innerHTML = ''; emptyEl.classList.remove('hidden'); return; }
+      emptyEl.classList.add('hidden');
+      listEl.innerHTML = mine.map(b =>
+        '<div class="border border-slate-200 rounded-xl p-4 flex flex-wrap justify-between gap-2">'
+        + '<div><div class="font-semibold text-slate-900 text-sm">' + cfEsc(b.service || 'Cleaning') + (b.size ? ' · ' + cfEsc(b.size) : '') + '</div>'
+        + '<div class="text-xs text-slate-500 mt-0.5">' + cfEsc(b.date || '') + (b.slot ? ' · ' + cfEsc(b.slot) : '') + (b.area ? ' · ' + cfEsc(b.area) : '') + (b.unit ? ' · ' + cfEsc(b.unit) : '') + '</div>'
+        + '<div class="text-xs text-slate-500">' + cfEsc(b.id || '') + (b.paymentMethod ? ' · ' + cfEsc(b.paymentMethod) : '') + (b.paymentStatus ? ' · ' + cfEsc(b.paymentStatus) : '') + '</div></div>'
+        + '<div class="text-right"><div class="font-bold text-teal-700 text-sm">' + (b.total != null ? 'AED ' + cfEsc(b.total) : '') + '</div>'
+        + '<div class="text-xs font-medium ' + (b.status === 'Completed' ? 'text-teal-600' : 'text-amber-600') + '">' + cfEsc(b.status || 'Pending') + '</div></div></div>'
+      ).join('');
+    }
+
+    document.getElementById('my-bookings-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const phone = document.getElementById('my-phone').value.trim();
+      const email = document.getElementById('my-email').value.trim();
+      try { localStorage.setItem('cf_client_identity', JSON.stringify({ phone: phone, email: email })); } catch (err) {}
+      loadMyBookings();
+    });
+
     // Init
-    if (window.location.hash === '#book' || window.location.search.includes('book=1')) {
+    if (window.__CF_CLIENT_MODE) {
+      document.body.classList.add('client-mode');
+      document.getElementById('my-bookings-panel').classList.remove('hidden');
       switchTab('booking');
+      loadMyBookings();
     }
     document.getElementById('in-date').value = '2026-12-08';
     refreshClientDatalist();
