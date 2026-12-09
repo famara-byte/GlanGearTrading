@@ -535,6 +535,7 @@
           <button type="submit" class="bg-teal-600 hover:bg-teal-700 text-white font-medium text-sm px-4 py-2.5 rounded-xl whitespace-nowrap">Show my bookings</button>
         </form>
         <div id="my-points" class="hidden mt-4 text-sm font-medium text-teal-700 bg-teal-50 rounded-lg px-3 py-2"></div>
+        <p class="mt-3 text-sm"><a href="#dashboard" class="font-semibold text-teal-700 underline">Open my dashboard →</a></p>
         <div id="my-bookings-list" class="mt-4 space-y-3"></div>
         <p id="my-bookings-empty" class="hidden mt-4 text-sm text-slate-500">No bookings found for that number/email yet.</p>
       </div>
@@ -587,6 +588,33 @@
             <tbody id="loyalty-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
           </table>
         </div>
+      </div>
+    </section>
+    <!-- CLIENT DASHBOARD (separate page via #dashboard) -->
+    <section id="client-dash-panel" class="hidden">
+      <div class="max-w-3xl mx-auto">
+        <div id="cf-confirm-banner" class="hidden mb-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 px-4 py-3 text-sm font-medium"></div>
+        <div class="flex items-center justify-between flex-wrap gap-3 mb-4">
+          <div>
+            <h2 class="text-xl font-bold text-slate-900">My Dashboard</h2>
+            <p class="text-sm text-slate-500 mt-0.5">Your bookings, loyalty points and clean history — all in one place.</p>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" id="cf-dash-refresh" class="bg-white border border-slate-300 hover:border-teal-500 text-slate-700 font-medium text-sm px-4 py-2.5 rounded-xl">↻ Refresh</button>
+            <a href="#book" class="bg-teal-600 hover:bg-teal-700 text-white font-medium text-sm px-4 py-2.5 rounded-xl">+ New booking</a>
+          </div>
+        </div>
+        <div id="cf-dash-points" class="hidden mb-4 text-sm font-medium text-teal-700 bg-teal-50 rounded-lg px-3 py-2"></div>
+        <div id="cf-dash-lookup" class="hidden mb-4 bg-white rounded-2xl border border-slate-200 p-5">
+          <p class="text-sm text-slate-600">Enter the WhatsApp number or email you booked with to see your bookings.</p>
+          <form id="cf-dash-lookup-form" class="flex flex-col sm:flex-row gap-2 mt-3">
+            <input id="cf-dash-phone" type="tel" placeholder="WhatsApp number" class="flex-1 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm" />
+            <input id="cf-dash-email" type="email" placeholder="Email" class="flex-1 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm" />
+            <button type="submit" class="bg-teal-600 hover:bg-teal-700 text-white font-medium text-sm px-4 py-2.5 rounded-xl whitespace-nowrap">Show my bookings</button>
+          </form>
+        </div>
+        <div id="cf-dash-list" class="space-y-3"></div>
+        <p id="cf-dash-empty" class="hidden mt-4 text-sm text-slate-500">No bookings found yet. Tap “+ New booking” to book your first clean.</p>
       </div>
     </section>
   </main>
@@ -1330,7 +1358,8 @@
       } catch (e) {}
       if (window.__CF_CLIENT_MODE) {
         try { localStorage.setItem('cf_client_identity', JSON.stringify({ phone: clientPhone, email: clientEmail })); } catch (e) {}
-        setTimeout(function(){ loadMyBookings(); }, 800);
+        sessionStorage.setItem('cf_just_booked', newBooking.id);
+        setTimeout(function(){ window.location.hash = 'dashboard'; cfApplyView(); }, 600);
       }
       e.target.reset();
       uploadedPhotos = [];
@@ -1416,7 +1445,7 @@
     // Client mode (QR code link): the client sees ONLY the booking form and their own previous bookings
     const CF_SB_URL = 'https://ffiwqnsufsuropoqjnsm.supabase.co';
     const CF_SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZmaXdxbnN1ZnN1cm9wb3FqbnNtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU0ODYxMDAsImV4cCI6MjExMTA2MjEwMH0.su55a-FRoLkNpGaUEIrFmx8HNQdoIX4ukAUD0cypO4w';
-    window.__CF_CLIENT_MODE = window.location.hash === '#book' || window.location.search.includes('book=1');
+    window.__CF_CLIENT_MODE = window.location.hash === '#book' || window.location.hash === '#dashboard' || window.location.search.includes('book=1');
 
     function cfGetIdentity() { try { return JSON.parse(localStorage.getItem('cf_client_identity') || 'null'); } catch (e) { return null; } }
     function cfSameDigits(a, b) { return !!a && !!b && String(a).replace(/[^0-9]/g, '') === String(b).replace(/[^0-9]/g, ''); }
@@ -1472,12 +1501,102 @@
       loadMyBookings();
     });
 
+    async function cfFetchMine() {
+      const idf = cfGetIdentity();
+      if (!idf || (!idf.phone && !idf.email)) return { idf: idf, mine: [] };
+      const match = b => (idf.phone && cfSameDigits(b.phone, idf.phone)) || (idf.email && b.email && String(b.email).toLowerCase() === String(idf.email).toLowerCase());
+      let mine = bookings.filter(match);
+      const seen = new Set(mine.map(b => b.id));
+      try {
+        const headers = { apikey: CF_SB_KEY, Authorization: 'Bearer ' + CF_SB_KEY };
+        const queries = [];
+        if (idf.phone) queries.push(encodeURIComponent('data->>phone') + '=eq.' + encodeURIComponent(idf.phone));
+        if (idf.email) queries.push(encodeURIComponent('data->>email') + '=eq.' + encodeURIComponent(idf.email));
+        for (const q of queries) {
+          const r = await fetch(CF_SB_URL + '/rest/v1/cleanflow_bookings?select=created_at,data&order=created_at.desc&limit=100&' + q, { headers });
+          if (!r.ok) continue;
+          const rows = await r.json();
+          for (const row of rows) { const d = row.data || {}; if (d.id && !seen.has(d.id)) { seen.add(d.id); mine.push(d); } }
+        }
+      } catch (e) {}
+      mine.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+      return { idf: idf, mine: mine };
+    }
+
+    function cfBookingCard(b) {
+      return '<div class="bg-white border border-slate-200 rounded-xl p-4 flex flex-wrap justify-between gap-2">'
+        + '<div><div class="font-semibold text-slate-900 text-sm">' + cfEsc(b.service || 'Cleaning') + (b.size ? ' · ' + cfEsc(b.size) : '') + '</div>'
+        + '<div class="text-xs text-slate-500 mt-0.5">' + cfEsc(b.date || '') + (b.slot ? ' · ' + cfEsc(b.slot) : '') + (b.area ? ' · ' + cfEsc(b.area) : '') + (b.unit ? ' · ' + cfEsc(b.unit) : '') + '</div>'
+        + '<div class="text-xs text-slate-500">' + cfEsc(b.id || '') + (b.paymentMethod ? ' · ' + cfEsc(b.paymentMethod) : '') + (b.paymentStatus ? ' · ' + cfEsc(b.paymentStatus) : '') + '</div></div>'
+        + '<div class="text-right"><div class="font-bold text-teal-700 text-sm">' + (b.total != null ? 'AED ' + cfEsc(b.total) : '') + '</div>'
+        + '<div class="text-xs font-medium ' + (b.status === 'Completed' ? 'text-teal-600' : 'text-amber-600') + '">' + cfEsc(b.status || 'Pending') + '</div></div></div>';
+    }
+
+    async function renderClientDashboard() {
+      const panel = document.getElementById('client-dash-panel');
+      if (!panel) return;
+      const res = await cfFetchMine();
+      const idf = res.idf, mine = res.mine;
+      const hasId = !!(idf && (idf.phone || idf.email));
+      document.getElementById('cf-dash-lookup').classList.toggle('hidden', hasId);
+      document.getElementById('cf-dash-list').innerHTML = mine.map(cfBookingCard).join('');
+      document.getElementById('cf-dash-empty').classList.toggle('hidden', mine.length > 0);
+      const rec = hasId ? Object.values(loyaltyMap).find(c => (idf.phone && cfSameDigits(c.phone, idf.phone)) || (idf.email && c.email && String(c.email).toLowerCase() === String(idf.email).toLowerCase())) : null;
+      const ptsEl = document.getElementById('cf-dash-points');
+      if (rec) { ptsEl.textContent = 'Your loyalty: ' + (rec.points || 0) + ' points' + ((rec.freeVouchers || 0) > 0 ? ' · ' + rec.freeVouchers + ' free clean voucher(s)' : '') + ' — 1,000 points = 1 free clean'; ptsEl.classList.remove('hidden'); }
+      else ptsEl.classList.add('hidden');
+      const just = sessionStorage.getItem('cf_just_booked');
+      if (just) {
+        const banner = document.getElementById('cf-confirm-banner');
+        banner.textContent = '✅ Booking confirmed — reference ' + just + '. Your booking is shown below. Pay after your clean, no prepayment needed.';
+        banner.classList.remove('hidden');
+        sessionStorage.removeItem('cf_just_booked');
+      }
+    }
+
+    function cfApplyView() {
+      if (!window.__CF_CLIENT_MODE) return;
+      const panel = document.getElementById('client-dash-panel');
+      if (window.location.hash === '#dashboard') {
+        ['booking', 'dashboard', 'calendar', 'payments', 'reviews'].forEach(t => { const s = document.getElementById('tab-' + t); if (s) s.classList.add('hidden'); });
+        panel.classList.remove('hidden');
+        renderClientDashboard();
+      } else {
+        panel.classList.add('hidden');
+        switchTab('booking');
+        loadMyBookings();
+      }
+    }
+    window.addEventListener('hashchange', cfApplyView);
+
+    document.getElementById('cf-dash-lookup-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const phone = document.getElementById('cf-dash-phone').value.trim();
+      const email = document.getElementById('cf-dash-email').value.trim();
+      try { localStorage.setItem('cf_client_identity', JSON.stringify({ phone: phone, email: email })); } catch (err) {}
+      renderClientDashboard();
+    });
+    document.getElementById('cf-dash-refresh').addEventListener('click', () => { renderClientDashboard(); });
+
+    // TEAM: pull client bookings from the cloud into the operator dashboard
+    async function syncFromCloud() {
+      try {
+        const r = await fetch(CF_SB_URL + '/rest/v1/cleanflow_bookings?select=created_at,data&order=created_at.desc&limit=500', { headers: { apikey: CF_SB_KEY, Authorization: 'Bearer ' + CF_SB_KEY } });
+        if (!r.ok) return;
+        const rows = await r.json();
+        let added = false;
+        for (const row of rows) { const d = row.data || {}; if (d.id && !bookings.find(b => b.id === d.id)) { bookings.push(d); added = true; } }
+        if (added) { saveAll(); renderDashboard(); }
+      } catch (e) {}
+    }
+
     // Init
     if (window.__CF_CLIENT_MODE) {
       document.body.classList.add('client-mode');
       document.getElementById('my-bookings-panel').classList.remove('hidden');
-      switchTab('booking');
-      loadMyBookings();
+      cfApplyView();
+    } else {
+      syncFromCloud();
     }
     document.getElementById('in-date').value = '2026-12-08';
     refreshClientDatalist();
