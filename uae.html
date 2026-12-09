@@ -192,6 +192,7 @@ footer b{color:#fff}
 <div><b>Our activities</b><br>Professional cleaning services<br>Cleaning products e-commerce<br>Import, export &amp; logistics<br>Construction &amp; contracting<br>General trading</div>
 <div><b>Choose your country</b><br><a href="uae.html">United Arab Emirates</a><br><a href="gambia.html">The Gambia</a><br><a href="senegal.html">Senegal</a><br><br><a href="bookings.html"><b>Team bookings</b></a><br><a href="https://glangeartrading.vercel.app/cleanflow.html#book"><b>Book a clean online</b></a></div>
 </div></footer>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <script>
 let cart = JSON.parse(localStorage.getItem('ggt-cart-uae') || '[]');
 function fmt(v){ return `AED ${v}`; }
@@ -216,11 +217,14 @@ document.getElementById('bkForm').addEventListener('submit', async function(e){
  const rec = { name: document.getElementById('bkName').value.trim(), phone: document.getElementById('bkPhone').value.trim(),
   email: document.getElementById('bkEmail').value.trim(), country: 'United Arab Emirates', service: document.getElementById('bkService').value,
   message: document.getElementById('bkMsg').value.trim(), cart: cartLines, when: new Date().toISOString() };
+ const BID = 'uae-' + Date.now();
  try {
   const r = await fetch('https://ffiwqnsufsuropoqjnsm.supabase.co/rest/v1/glam_bookings', { method:'POST',
    headers:{ apikey:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZmaXdxbnN1ZnN1cm9wb3FqbnNtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU0ODYxMDAsImV4cCI6MjExMTA2MjEwMH0.su55a-FRoLkNpGaUEIrFmx8HNQdoIX4ukAUD0cypO4w', Authorization:'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZmaXdxbnN1ZnN1cm9wb3FqbnNtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU0ODYxMDAsImV4cCI6MjExMTA2MjEwMH0.su55a-FRoLkNpGaUEIrFmx8HNQdoIX4ukAUD0cypO4w', 'Content-Type':'application/json', Prefer:'return=minimal' },
-   body: JSON.stringify({ id:'uae-'+Date.now(), data: rec }) });
+   body: JSON.stringify({ id:BID, data: rec }) });
   if(!r.ok) throw new Error('send failed');
+  try { if(rec.email && window.emailjs){ emailjs.init({ publicKey:'wFBpTkk5sqMjIIXpX' });
+   emailjs.send('service_brmvkdy', 'template_b8ftzvz', { to_email: rec.email, to_name: rec.name, booking_ref: BID, service: rec.service, country: rec.country, phone: rec.phone, message: ((rec.cart ? rec.cart + ' ' : '') + rec.message) }).catch(function(){}); } } catch(x2) {}
   cart = []; localStorage.setItem('ggt-cart-uae', '[]'); render();
   document.getElementById('bkForm').style.display = 'none';
   document.getElementById('bkDone').style.display = 'grid';
